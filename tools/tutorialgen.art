@@ -12,7 +12,8 @@ data: sort gather map sort keys symbols 'key [
     information: info.get key
     @[key information]
 ] 'item [
-    (or? [contains? ["ppout" "pprint"] item\0] [item\1\module = "macros"])? -> "--"
+    ; (symbols without a module - e.g. not builtin ones - are skipped too)
+    (or? [contains? ["ppout" "pprint"] item\0] [or? [not? key? item\1 "module"] [item\1\module = "macros"]])? -> "--"
                                                                         -> item\1\module
 ]
 
