@@ -241,11 +241,12 @@ detect_system() {
     fi
     
     if [ "$OS" = "linux" ] && command_exists ldd; then
-        GLIBC_VERSION=$(ldd --version 2>&1 | head -n1 | grep -oP '\d+\.\d+' | head -n1)
+        GLIBC_VERSION=$(ldd --version 2>&1 | head -n1 | grep -oE '[0-9]+\.[0-9]+' | head -n1)
         if [ -n "$GLIBC_VERSION" ]; then
             MAJOR=$(echo "$GLIBC_VERSION" | cut -d. -f1)
             MINOR=$(echo "$GLIBC_VERSION" | cut -d. -f2)
-            if [ "$MAJOR" -lt 2 ] || [ "$MAJOR" -eq 2 -a "$MINOR" -lt 35 ]; then
+            # (standard builds need glibc 2.38+)
+            if [ "$MAJOR" -lt 2 ] || [ "$MAJOR" -eq 2 -a "$MINOR" -lt 38 ]; then
                 NEEDS_LEGACY=true
             fi
         fi
@@ -364,7 +365,12 @@ download_arturo() {
     else
         [ "$WITH_UI" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-ui"
     fi
-    [ "$WITH_UI" = true ] && [ "$NEEDS_LEGACY" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+    if [ "$NEEDS_LEGACY" = true ]; then
+        # (older releases have legacy builds only with UI)
+        if [ "$WITH_UI" = true ] || exists "$BASE_URL/${path}files/${ARTIFACT_NAME}-legacy.zip"; then
+            ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+        fi
+    fi
 
     info "ui: $([ "$WITH_UI" = true ] && echo yes || echo no)"
 
