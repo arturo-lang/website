@@ -420,15 +420,15 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById(div).innerHTML = content;
         }
 
-		// add given class to all elements with another given class
-		function switchToBuildView(mini){
+		// show the builds with UI, or the ones without
+		function switchToBuildView(ui){
 			var elemsA, elemsB;
-			if (mini){
-				elemsA = document.getElementsByClassName("full-version");
-				elemsB = document.getElementsByClassName("mini-version");
+			if (ui){
+				elemsA = document.getElementsByClassName("standard-version");
+				elemsB = document.getElementsByClassName("ui-version");
 			} else {
-				elemsA = document.getElementsByClassName("mini-version");
-				elemsB = document.getElementsByClassName("full-version");
+				elemsA = document.getElementsByClassName("ui-version");
+				elemsB = document.getElementsByClassName("standard-version");
 			}
 			for(var i = 0; i < elemsA.length; i++){
 				elemsA[i].classList.add("is-hidden");
@@ -456,13 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		// capture click events on checkbox
 		document.getElementById('version-switch').addEventListener('click', function() {
-			if (this.checked) {
-				this.checked = true;
-				switchToBuildView(false);
-			} else {
-				this.checked = false;
-				switchToBuildView(true);
-			}
+			switchToBuildView(this.checked);
 		});
 
         ajaxGet("https://api.github.com/search/repositories?q=arturo-lang/arturo", function(data) {
