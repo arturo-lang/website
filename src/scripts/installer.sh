@@ -187,6 +187,7 @@ detect_system() {
     fi
     
     NEEDS_LEGACY=false
+    IS_MUSL=false
     PKG_MANAGER=""
     DISTRO_NAME=""
     
@@ -240,12 +241,16 @@ detect_system() {
         esac
     fi
     
-    if [ "$OS" = "linux" ] && command_exists ldd; then
-        GLIBC_VERSION=$(ldd --version 2>&1 | head -n1 | grep -oP '\d+\.\d+' | head -n1)
+    # musl-based systems (e.g. Alpine): the fully static (musl) builds
+    if [ "$OS" = "linux" ] && { [ -f /etc/alpine-release ] || ldd --version 2>&1 | grep -qi musl; }; then
+        IS_MUSL=true
+    elif [ "$OS" = "linux" ] && command_exists ldd; then
+        GLIBC_VERSION=$(ldd --version 2>&1 | head -n1 | grep -oE '[0-9]+\.[0-9]+' | head -n1)
         if [ -n "$GLIBC_VERSION" ]; then
             MAJOR=$(echo "$GLIBC_VERSION" | cut -d. -f1)
             MINOR=$(echo "$GLIBC_VERSION" | cut -d. -f2)
-            if [ "$MAJOR" -lt 2 ] || [ "$MAJOR" -eq 2 -a "$MINOR" -lt 35 ]; then
+            # (standard builds need glibc 2.38+)
+            if [ "$MAJOR" -lt 2 ] || [ "$MAJOR" -eq 2 -a "$MINOR" -lt 38 ]; then
                 NEEDS_LEGACY=true
             fi
         fi
@@ -359,12 +364,22 @@ download_arturo() {
     fi
     [ -z "$WITH_UI" ] && WITH_UI=false
 
-    if [ "$OLD_NAMING" = true ]; then
+    if [ "$IS_MUSL" = true ] && exists "$BASE_URL/${path}files/${ARTIFACT_NAME}-musl.zip"; then
+        # musl-based systems: the fully static (musl) build - no UI there
+        [ "$WITH_UI" = true ] && info "(musl builds come without UI)"
+        WITH_UI=false
+        ARTIFACT_NAME="${ARTIFACT_NAME}-musl"
+    elif [ "$OLD_NAMING" = true ]; then
         [ "$WITH_UI" = false ] && ARTIFACT_NAME="${ARTIFACT_NAME}-mini"
     else
         [ "$WITH_UI" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-ui"
     fi
-    [ "$WITH_UI" = true ] && [ "$NEEDS_LEGACY" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+    if [ "$NEEDS_LEGACY" = true ]; then
+        # (older releases have legacy builds only with UI)
+        if [ "$WITH_UI" = true ] || exists "$BASE_URL/${path}files/${ARTIFACT_NAME}-legacy.zip"; then
+            ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+        fi
+    fi
 
     info "ui: $([ "$WITH_UI" = true ] && echo yes || echo no)"
 
