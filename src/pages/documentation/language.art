@@ -57,6 +57,7 @@ This single page provides the definitive reference: everything you need to know 
        - [Blocks](#blocks)
        - [Iterators](#iterators)
        - [Functions](#functions)
+       - [Methods](#methods-scope)
    * [In-place variable modification](#in-place-variable-modification)
        - [Using literals](#using-literals)
 - [Syntactic sugar](#syntactic-sugar)
@@ -730,6 +731,19 @@ print section "Hello" "World" 50
 ; ===================== Hello ======================
 ```
 
+Public methods can also be called *through* the module, without exporting anything:
+
+```arturo
+greeter: module [
+    hello: method.public [name][ ~"Hello, |name|!" ]
+]!
+
+print greeter\hello "World"     ; Hello, World!
+print set? 'hello               ; false
+```
+
+> [!NOTE] Notice the `!` after the module: it's what makes `greeter\hello` callable right away (exactly like with a function created at runtime).
+
 Modules can also be initialized with parameters using `.with:`:
 
 ```arturo
@@ -797,6 +811,7 @@ print addThemUp 2 3
 Methods in Arturo are pretty much like functions. With a couple of asterisks:
 - They are meant to be used only inside a custom type (in <code><a href="../library/types/define">define</a></code>) or in a <code><a href="../library/core/module">module</a></code> context
 - We'd use them only when we want to have access to `this` (= in a few words, when we want to access other fields/functions/methods of the same object; if we don't need that, we could still use a function)
+- They don't see the variables of whoever calls them (see: [Methods](#methods-scope))
 
 A quick example:
 
@@ -1232,6 +1247,32 @@ The general idea is:
 If we want to *export* a specific symbol to the outer scope, that is, make it available outside the function, we can use the `.export:` attribute.
 
 If we want to export *all* of the symbols - thus, practically making the function *scope-less*, we may use the `.inline` attribute.
+
+<h4 id="methods-scope">Methods</h4>
+
+Methods - those of a custom type (<code><a href="../library/types/define">define</a></code>) or a <code><a href="../library/core/module">module</a></code> - work just like functions, with one more rule:
+
+- They don't see the variables of whoever calls them: only their own, their object's (via `this` or `\`) and the global ones
+
+So, a method will always behave the same way, no matter who calls it - or what variables they happen to have:
+
+```arturo
+unit: "cm"
+
+define :box [
+    init: constructor [side]
+    describe: method [][ ~"|this\side| |unit|" ]
+]
+
+show: function [unit][
+    b: to :box [3]!
+    b\describe
+]
+
+print show "kg"     ; 3 cm (not: 3 kg)
+```
+
+Blocks passed to a method by its caller are still the caller's code though: they see the caller's variables, as always.
 
 <h3 id="in-place-variable-modification">In-place variable modification</h3>
 

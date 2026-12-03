@@ -64,6 +64,23 @@ print john
 > ]
 > ```
 
+> [!NOTE] Methods don't see the variables of whoever calls them: only their own, their object's and the global ones. So they always behave the same way, no matter who calls them:
+> ```arturo
+> define :greeter [
+>     init: method [name][ \name: name ]
+>     greet: method [][ ~"Hello, |\name|! (from |place|)" ]
+> ]
+>
+> place: "here"
+>
+> visit: function [place][
+>     g: to :greeter ["John"]!
+>     print g\greet
+> ]
+>
+> visit "there"       ; Hello, John! (from here)
+> ```
+
 #### Inheritance
 
 ```arturo
@@ -238,7 +255,7 @@ define :observable [
     ]
 
     changed: method [][
-        loop observers 'obs [
+        loop \observers 'obs [
             obs\afterChange \value
         ]
     ]
