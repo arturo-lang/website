@@ -18,12 +18,19 @@ $BIN_DIR = "$INSTALL_DIR\bin"
 $TMP_DIR = ""
 
 $VERSION_TYPE = "%<[channel]>%"
-$BUILD_VARIANT = "full"
+
+# with UI (webview, dialogs, clipboard) or not:
+# the default is without (i.e. no dependencies at all)
+$WITH_UI = $null
 
 # Parse arguments
 foreach ($arg in $args) {
+    if ($arg -eq "--ui") {
+        $WITH_UI = $true
+    }
     if ($arg -eq "--mini" -or $arg -eq "-m") {
-        $BUILD_VARIANT = "mini"
+        # older releases' name for it
+        $WITH_UI = $false
     }
 }
 
@@ -180,13 +187,19 @@ function Detect-System {
 ################################################
 
 function Check-Dependencies {
-    if ($BUILD_VARIANT -ne "full") {
-        return
-    }
-    
-    # Windows binaries are typically self-contained
-    # No external dependencies needed for the full build
+    # Windows binaries are self-contained: even the ones with UI
+    # only need WebView2 - which comes with Windows itself
     $script:MISSING_PACKAGES = ""
+}
+
+function Test-Url {
+    param([string]$Url)
+    try {
+        Invoke-WebRequest -Uri $Url -Method Head -UseBasicParsing | Out-Null
+        return $true
+    } catch {
+        return $false
+    }
 }
 
 ################################################
@@ -206,16 +219,26 @@ function Get-Version {
 }
 
 function Download-Arturo {
+    $path = if ($VERSION_TYPE -eq "latest") { "latest/" } else { "" }
     $ARTIFACT_NAME = "arturo-$script:VERSION-$script:OS-$script:ARCH"
-    if ($BUILD_VARIANT -ne "full") {
-        $ARTIFACT_NAME = "$ARTIFACT_NAME-$BUILD_VARIANT"
+
+    # current releases: nothing for builds without UI, -ui for the ones with
+    # older ones: nothing for full builds (with UI), -mini for the rest
+    # (& for those, full builds are still the default)
+    $withUI = $WITH_UI
+    if (Test-Url "$BASE_URL/${path}files/${ARTIFACT_NAME}-ui.zip") {
+        if ($withUI -eq $true) { $ARTIFACT_NAME = "$ARTIFACT_NAME-ui" }
+        else { $withUI = $false }
+    } else {
+        if ($withUI -eq $false) { $ARTIFACT_NAME = "$ARTIFACT_NAME-mini" }
+        else { $withUI = $true }
     }
+    Write-Info "ui: $(if ($withUI) { 'yes' } else { 'no' })"
     
     # Create temporary directory
     $script:TMP_DIR = Join-Path $env:TEMP "arturo-install-$(Get-Random)"
     New-Item -ItemType Directory -Path $script:TMP_DIR -Force | Out-Null
     
-    $path = if ($VERSION_TYPE -eq "latest") { "latest/" } else { "" }
     $url = "$BASE_URL/${path}files/${ARTIFACT_NAME}.zip"
     
     Write-Info-NoNewline "archive: ${path}files/${ARTIFACT_NAME}.zip"

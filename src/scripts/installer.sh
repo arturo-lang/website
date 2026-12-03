@@ -19,11 +19,15 @@ BIN_DIR="$INSTALL_DIR/bin"
 TMP_DIR=""
 
 VERSION_TYPE="%<[channel]>%"
-BUILD_VARIANT="full"
+
+# with UI (webview, dialogs, clipboard) or not:
+# the default is without (i.e. no dependencies at all)
+WITH_UI=""
 
 for arg in "$@"; do
     case $arg in
-        --mini|-m) BUILD_VARIANT="mini";;
+        --ui)      WITH_UI=true;;
+        --mini|-m) WITH_UI=false;;     # older releases' name for it
     esac
 done
 
@@ -63,6 +67,14 @@ fetch() {
         fi
     else
         wget -qO "$output" "$url"
+    fi
+}
+
+exists() {
+    if [ "$DOWNLOAD_TOOL" = "curl" ]; then
+        curl -sfIL "$1" >/dev/null 2>&1
+    else
+        wget -q --spider "$1" >/dev/null 2>&1
     fi
 }
 
@@ -253,7 +265,7 @@ detect_system() {
 ################################################
 
 check_deps() {
-    [ "$BUILD_VARIANT" != "full" ] && return
+    [ "$WITH_UI" != true ] && return
     
     MISSING_PACKAGES=""
     
@@ -283,13 +295,15 @@ check_deps() {
             INSTALL_CMD="sudo xbps-install -y"
             ;;
         freebsd:pkg)
-            for p in webkit2-gtk_41 mpfr; do
+            for p in webkit2-gtk_41 $([ "$OLD_NAMING" = true ] && echo mpfr); do
                 pkg info "$p" >/dev/null 2>&1 || MISSING_PACKAGES="$MISSING_PACKAGES $p"
             done
             MISSING_PACKAGES=$(echo "$MISSING_PACKAGES" | xargs)
             INSTALL_CMD="pkg install -y"
             ;;
         macos:brew)
+            # (only older releases need anything at all)
+            [ "$OLD_NAMING" = true ] || return 0
             for p in gmp mpfr; do
                 brew list "$p" >/dev/null 2>&1 || MISSING_PACKAGES="$MISSING_PACKAGES $p"
             done
@@ -304,6 +318,7 @@ check_deps() {
             fi
             ;;
         macos:port)
+            [ "$OLD_NAMING" = true ] || return 0
             for p in gmp mpfr; do
                 (port installed "$p" 2>/dev/null || /opt/local/bin/port installed "$p" 2>/dev/null) | grep -q "^  $p @" || MISSING_PACKAGES="$MISSING_PACKAGES $p"
             done
@@ -331,12 +346,29 @@ get_version() {
 }
 
 download_arturo() {
+    local path=$([ "$VERSION_TYPE" = "latest" ] && echo "latest/" || echo "")
     ARTIFACT_NAME="arturo-${VERSION}-${OS}-${ARCH}"
-    [ "$BUILD_VARIANT" != "full" ] && ARTIFACT_NAME="${ARTIFACT_NAME}-${BUILD_VARIANT}"
-    [ "$NEEDS_LEGACY" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+
+    # current releases: nothing for builds without UI, -ui for the ones with
+    # older ones: nothing for full builds (with UI), -mini for the rest
+    # (& for those, full builds are still the default)
+    OLD_NAMING=false
+    if ! exists "$BASE_URL/${path}files/${ARTIFACT_NAME}-ui.zip"; then
+        OLD_NAMING=true
+        [ -z "$WITH_UI" ] && WITH_UI=true
+    fi
+    [ -z "$WITH_UI" ] && WITH_UI=false
+
+    if [ "$OLD_NAMING" = true ]; then
+        [ "$WITH_UI" = false ] && ARTIFACT_NAME="${ARTIFACT_NAME}-mini"
+    else
+        [ "$WITH_UI" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-ui"
+    fi
+    [ "$WITH_UI" = true ] && [ "$NEEDS_LEGACY" = true ] && ARTIFACT_NAME="${ARTIFACT_NAME}-legacy"
+
+    info "ui: $([ "$WITH_UI" = true ] && echo yes || echo no)"
 
     TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t arturo)
-    local path=$([ "$VERSION_TYPE" = "latest" ] && echo "latest/" || echo "")
     local url="${path}files/${ARTIFACT_NAME}.zip"
     
     info2 "archive: $url"

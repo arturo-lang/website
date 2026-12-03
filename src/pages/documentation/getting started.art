@@ -10,8 +10,8 @@ Getting started with Arturo is simple: download a binary and start coding. No co
       - [Windows](#windows)
 - [Try it out](#try-it-out)
 - [Build variants](#build-variants)
-   * [Full builds](#full-builds)
-   * [Mini builds](#mini-builds)
+   * [Standard builds](#standard-builds)
+   * [Builds with UI](#builds-with-ui)
 - [Alternative methods](#alternative-methods)
    * [Homebrew](#homebrew)
    * [Docker](#docker)
@@ -70,27 +70,34 @@ arturo -e 'print "Hello, Arturo!"'
 
 <h3 id="build-variants">Build variants</h3>
 
-Arturo comes in two flavors: **Full** and **Mini**.
+Arturo comes in two flavors: **Standard** and **with UI**. Both of them are the complete Arturo: the only difference is the UI.
 
-<h4 id="full-builds">Full builds</h4>
+<h4 id="standard-builds">Standard builds</h4>
 
-Get the complete Arturo experience - batteries included and ready to build anything. Full builds give you everything Arturo has to offer, right out of the box.
+Everything Arturo has to offer, as a single binary with no dependencies at all: just download it and run it - anywhere.
 
-> [!TIP] In a few words: **This is the default build.** If you're not sure which one to pick, go with Full.
+> [!TIP] In a few words: **This is the default build.** If you're not sure which one to pick, go with this one.
 
-<h4 id="mini-builds">Mini builds</h4>
+<h4 id="builds-with-ui">Builds with UI</h4>
 
-A lean, mean ~2MB binary with (almost) zero dependencies - perfect for containers, embedded systems, or when you need Arturo's power without the extras.
+Exactly the same, plus everything UI-related: `webview`, `dialog`, `alert`, `popup` and the clipboard (`clip`, `unclip`).
 
-**What Mini doesn't include:**
-- No `webview` function or other UI-related capabilities
-- Limited precision arithmetic
-- No HTTPS support (HTTP only)
-- No package manager functionality
-- No built-in database support
-- No built-in parsers (HTML, Markdown, TOML, XML)
+For that, they need what your system uses to show web content in a window:
+- **Windows**: WebView2 (already part of Windows 10 & 11)
+- **macOS**: WebKit (already part of macOS)
+- **Linux & FreeBSD**: GTK 3 and WebKitGTK (e.g. `libwebkit2gtk-4.1-0` on Debian/Ubuntu)
 
-> [!TIP] Mini builds are ideal for scripting, automation, and server-side tasks where UI and arbitrary precision aren't needed
+To install a build with UI, just add `--ui`:
+```bash
+curl -sSL https://get.arturo-lang.io%BRANCH% | sh -s -- --ui
+```
+
+Or, with PowerShell:
+```powershell
+& ([scriptblock]::Create((irm https://get.arturo-lang.io%BRANCH%/ps))) --ui
+```
+
+> [!TIP] Not sure which one you're running? `sys\features` tells you: `[ui]` for builds with UI, an empty block for the rest
 
 <h3 id="alternative-methods">Alternative methods</h3>
 <h4 id="homebrew">Homebrew</h4>

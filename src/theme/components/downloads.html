@@ -2,9 +2,9 @@
     <div class="column is-8 is-offset-2">
         <div style="float:right">
             <label class="switch" for="version-switch">
-                <input id="version-switch" class="switch-input" type="checkbox" checked="" 
-                    aria-label="Toggle between full and mini version">
-                <span class="switch-label" data-on="FULL" data-off="MINI" aria-hidden="true"></span> 
+                <input id="version-switch" class="switch-input" type="checkbox" 
+                    aria-label="Toggle between builds with and without UI">
+                <span class="switch-label" data-on="Arturo + UI" data-off="Arturo" aria-hidden="true"></span> 
                 <span class="switch-handle" aria-hidden="true"></span> 
             </label>
         </div>
@@ -28,11 +28,11 @@
                             ; Determine display name for architecture
                             archDisplay: arch
                             
-                            ; Check if we have full version
-                            hasFull?: key? versions 'full
+                            ; Check if we have a build without UI
+                            hasStandard?: key? versions 'standard
                             
-                            ; Check if we have mini version
-                            hasMini?: key? versions 'mini
+                            ; Check if we have a build with UI
+                            hasUI?: key? versions 'ui
                         ||>
                         
                         <tr>
@@ -43,28 +43,28 @@
                             <td><b><||= capitalize platform ||></b></td>
                             <td class="has-text-centered"><||= arch ||></td>
                             <td class="is-hidden-touch has-text-centered">
-                                <span id="<||= platform ||>-<||= arch ||>-full-size" class="full-version">
-                                    <||= (hasFull?)? -> versions\full\size -> "&mdash;" ||>
+                                <span id="<||= platform ||>-<||= arch ||>-standard-size" class="standard-version">
+                                    <||= (hasStandard?)? -> versions\standard\size -> "&mdash;" ||>
                                 </span>
-                                <span id="<||= platform ||>-<||= arch ||>-mini-size" class="mini-version is-hidden">
-                                    <||= (hasMini?)? -> versions\mini\size -> "&mdash;" ||>
+                                <span id="<||= platform ||>-<||= arch ||>-ui-size" class="ui-version is-hidden">
+                                    <||= (hasUI?)? -> versions\ui\size -> "&mdash;" ||>
                                 </span>
                             </td>
                             <td>
-                                <span id="<||= platform ||>-<||= arch ||>-full-download" class="full-version">
-                                    <|| switch hasFull? [ ||>
-                                        <a href="<||= versions\full\path ||>" title="<||= versions\full\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
+                                <span id="<||= platform ||>-<||= arch ||>-standard-download" class="standard-version">
+                                    <|| switch hasStandard? [ ||>
+                                        <a href="<||= versions\standard\path ||>" title="<||= versions\standard\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
                                     <|| ][ ||>
-                                        <|| switch hasMini? [ ||>
-                                            <i><small>*MINI build only</small></i>
+                                        <|| switch hasUI? [ ||>
+                                            <i><small>*With UI only</small></i>
                                         <|| ][ ||>
                                             <i><small>*Not available</small></i>
                                         <|| ] ||>
                                     <|| ] ||>
                                 </span>
-                                <span id="<||= platform ||>-<||= arch ||>-mini-download" class="mini-version is-hidden">
-                                    <|| switch hasMini? [ ||>
-                                        <a href="<||= versions\mini\path ||>" title="<||= versions\mini\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
+                                <span id="<||= platform ||>-<||= arch ||>-ui-download" class="ui-version is-hidden">
+                                    <|| switch hasUI? [ ||>
+                                        <a href="<||= versions\ui\path ||>" title="<||= versions\ui\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
                                     <|| ][ ||>
                                         <i><small>*Not available</small></i>
                                     <|| ] ||>

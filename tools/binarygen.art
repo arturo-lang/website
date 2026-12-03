@@ -16,6 +16,10 @@ platforms: #[
 ; Initialize result structure
 binaries: #[]
 
+; Current releases: nothing for builds without UI, -ui for the ones with
+; Older ones: nothing for full builds (with UI), -mini for the rest
+oldNaming?: not? some? list "files" 'f -> contains? f "-ui"
+
 ; Process all binary zip files
 loop sort list "files" 'filename [
     ;print ["Processing file:" filename]
@@ -35,34 +39,29 @@ loop sort list "files" 'filename [
             checksumOutput: execute ~"sha256sum |filename|"
             checksum: first split.words checksumOutput
             
-            ; Parse artifact name: arturo-VERSION-OS-ARCH[-MODE][-legacy]
+            ; Parse artifact name: arturo-VERSION-OS-ARCH[-ui][-legacy]
+            ; (or, for older releases: arturo-VERSION-OS-ARCH[-mini|-noui][-legacy])
             allParts: split.by: "-" artifactName
             parts: drop.times: 2 allParts
             
             os: translate first parts platforms
             
             arch: get parts 1
-            mode: "full"
-            legacy: false
+            extra: drop.times: 2 parts
+            legacy: contains? extra "legacy"
             
-            ; Check for mode/legacy in remaining parts
-            if 2 < size parts [
-                thirdPart: get parts 2
-                ;inspect thirdPart
-                switch contains? ["mini" "noui"] thirdPart [
-                    mode: thirdPart
-                    if 3 < size parts [
-                        if "legacy" = get parts 3 -> legacy: true
-                    ]
-                ][
-                    if "legacy" = thirdPart -> legacy: true
-                ]
+            ; standard (without UI) or ui
+            mode: switch oldNaming? [
+                switch contains? extra "noui" -> "noui"
+                    -> switch contains? extra "mini" -> "standard" -> "ui"
+            ][
+                switch contains? extra "ui" -> "ui" -> "standard"
             ]
             
             ; Special handling for web builds
             if os = "web" [
                 arch: "js"
-                mode: "mini"
+                mode: "standard"
             ]
             
             ; Build nested structure

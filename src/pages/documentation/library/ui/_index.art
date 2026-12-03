@@ -3,6 +3,8 @@ overview: ---
 
 The UI module provides functionality for creating basic desktop interactions, managing clipboard content, and displaying web-based user interfaces through webviews.
 
+> [!NOTE] Everything here is available in [builds with UI](../../getting-started/#builds-with-ui) only (i.e. when `sys\features` contains `'ui`)
+
 ### Key Concepts
 
 - System dialogs and alerts
