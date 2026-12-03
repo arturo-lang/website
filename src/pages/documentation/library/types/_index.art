@@ -255,7 +255,7 @@ define :observable [
     ]
 
     changed: method [][
-        loop observers 'obs [
+        loop \observers 'obs [
             obs\afterChange \value
         ]
     ]
