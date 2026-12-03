@@ -183,3 +183,7 @@ print do.isolated [40 + 2]      ; 42
 ```
 
 > [!TIP] `do.async` is the entry point to Arturo's cooperative concurrency. See the [Tasks](/documentation/library/tasks) module for awaiting, composing and cancelling tasks, and [Streams](/documentation/library/streams) for passing messages between them.
+
+#### Native Code
+
+Functions from native (C) libraries can be called directly, once described with `foreign` - and `import.library` makes any library available to look them up in. For the whole story, see the [Native](/documentation/library/native) module.

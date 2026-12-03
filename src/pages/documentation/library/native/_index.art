@@ -1,0 +1,216 @@
+description: « Calling native code: foreign functions, native types & memory
+overview: ---
+
+The Native module lets Arturo call functions from native (C) libraries directly: no glue code, no compiling anything. We just describe the function once - its name, its parameters and what it returns - and from then on it's a normal Arturo function: every argument is checked and converted according to the description, and the result is converted back into an Arturo value.
+
+> [!NOTE] Native functions are available in every build of Arturo, except for the web one.
+
+### Key Concepts
+
+- Foreign (C) functions, from any library
+- Native types (`:i32`, `:f64`, `:csize`, ...)
+- Structs, arrays & arrays of a fixed size
+- Passing values by reference
+- Callbacks (Arturo functions called from C)
+- Native memory
+
+### Basic Usage
+
+#### Calling a C function
+
+The functions of the C standard library (and the math one) are always there:
+
+```arturo
+cosine: foreign 'cos [x :f64] :f64
+power:  foreign 'pow [x :f64 y :f64] :f64
+
+print cosine 0.0                ; 1.0
+print power 2 10                ; 1024.0
+```
+
+For any other library, we first have to import it - and then every `foreign` function will be looked up there too:
+
+```arturo
+import.library "sqlite3"
+import.library ["z" "zlib1"]    ; (the first one found)
+
+open: foreign 'sqlite3_open [file :string 'db :pointer] :i32
+```
+
+We may also look for a function only in a specific library:
+
+```arturo
+compress: foreign.from: "z" 'compress2 [
+    dest :binary 'destLen :culong
+    src :binary srcLen :culong
+    level :i32
+] :i32
+```
+
+#### Native types
+
+Every parameter - and the returned value - has a type:
+
+| Type | C equivalent |
+|------|--------------|
+| `:i8` `:i16` `:i32` `:i64` | `int8_t` ... `int64_t` |
+| `:u8` `:u16` `:u32` `:u64` | `uint8_t` ... `uint64_t` |
+| `:f32` `:f64` | `float`, `double` |
+| `:cint` `:cuint` | `int`, `unsigned int` |
+| `:clong` `:culong` | `long`, `unsigned long` (as big as they are on each platform) |
+| `:csize` | `size_t` |
+| `:integer` `:floating` | `int64_t`, `double` |
+| `:logical` | `bool` |
+| `:string` | `char*` (`null` for `NULL`) |
+| `:pointer` | `void*` (`null` for `NULL`) |
+| `:binary` | `uint8_t*` (pointing to the bytes of a `:binary`) |
+| `:nothing` | `void` (for the returned value) |
+
+Numbers are checked, so that they fit: e.g. passing `300` as a `:u8` is an error. We may check that ourselves too:
+
+```arturo
+print is? :u8 255               ; true
+print is? :u8 256               ; false
+```
+
+#### Structs
+
+A C struct is just a custom type, with a native type for each one of its fields:
+
+```arturo
+define :divResult [quot :cint rem :cint]
+
+divide: foreign 'div [num :cint den :cint] :divResult
+
+r: divide 17 5
+print r                         ; [quot:3 rem:2]
+```
+
+Structs can be passed and returned by value, and - when passing them - we may also give a block (`[3 2]`) or a dictionary (`#[quot: 3 rem: 2]`) instead of an object. Fields can be structs too.
+
+Arrays of a fixed size - stored inline, as in `float params[4]` - are written as `[N :T]`:
+
+```arturo
+define :material [shininess :f32 params [4 :f32]]
+
+m: to :material [0.5 [1 2 3 4]]
+to :material [0.5 [1 2 3]]      ; error: 4 items expected
+```
+
+#### By reference
+
+A parameter given as a literal (`'x :T`) is passed by reference (a `T*` in C), and whatever the function writes there ends up in our variable:
+
+```arturo
+modf: foreign 'modf [x :f64 'intPart :f64] :f64
+
+whole: 0.0
+frac: modf 3.75 'whole
+print [frac whole]              ; 0.75 3.0
+```
+
+This is how we get back the "handles" that so many C libraries give us:
+
+```arturo
+db: null
+open "test.db" 'db              ; (see: `sqlite3_open` above)
+```
+
+#### Arrays
+
+A parameter of type `[:T]` is a pointer to a number of `T` values - and we can give it a block (copied for the call), a `:binary` (passed as-is) or a `:pointer`. As a literal (`'xs [:T]`), whatever the function did to the items is written back to our block:
+
+```arturo
+qsort: foreign 'qsort ['xs [:i32] n :csize size :csize cmp [['a :i32 'b :i32] :cint]] :nothing
+
+nums: [42 7 19 3]
+qsort 'nums 4 4 function [a b][a - b]
+print nums                      ; 3 7 19 42
+```
+
+If the function expects a specific number of items, `[N :T]` makes sure that's what it gets:
+
+```arturo
+copyFour: foreign 'memcpy ['dst [4 :i32] src [4 :i32] n :csize] :pointer
+
+dst: [0 0 0 0]
+copyFour 'dst [1 2 3 4] 16
+print dst                       ; 1 2 3 4
+
+copyFour 'dst [1 2 3] 16        ; error: 4 items expected
+```
+
+> [!TIP] The same `[N :T]` notation works for normal Arturo functions too: e.g. `function [xs [3 :integer]][...]` only accepts a block of exactly 3 integers.
+
+#### Callbacks
+
+A parameter of type `[[params] :ret]` is a C function pointer - and we can simply give it an Arturo function, like the comparison function given to `qsort` above. That function pointer is valid only for as long as the call lasts.
+
+For C code that keeps it, to call it later on (e.g. event handlers), we create it with `callback`. It stays valid for as long as we keep it around - or until we `release` it:
+
+```arturo
+onTick: callback [n :i32] :nothing [
+    print ["tick:" n]
+]
+
+setHandler: foreign 'setHandler [handler [[n :i32] :nothing]] :nothing
+setHandler onTick
+```
+
+And a C function pointer we get at runtime can be turned into an Arturo function too:
+
+```arturo
+twice: callback [x :i32] :i32 function [x][2 * x]
+
+callTwice: foreign twice [x :i32] :i32
+print callTwice 21              ; 42
+```
+
+> [!IMPORTANT] Callbacks must be called from the main thread: a library that calls them from a thread of its own (e.g. for audio processing) is not supported.
+
+#### Variadic functions
+
+For C functions with a variable number of arguments (`...`), the extra arguments go in a block:
+
+```arturo
+printf: foreign 'printf [format :string ...] :cint
+
+printf "%s is %d\n" ["Arturo" 7]
+; Arturo is 7
+```
+
+#### Native memory
+
+When a C function wants a buffer to write into, we can `allocate` one - and read whatever got written there, using `to`:
+
+```arturo
+snprintf: foreign 'snprintf [buf :pointer n :csize format :string ...] :cint
+
+buf: allocate 32
+snprintf buf 32 "%d + %d = %d" [1 2 3]
+
+print to :string buf            ; 1 + 2 = 3
+print size to :binary buf       ; 32
+```
+
+The memory is freed automatically, once we don't use it anymore - or right away, with `release`.
+
+With `to`, we can read any native type from a `:pointer`, or a `:binary`:
+
+```arturo
+to :i32 p                       ; an integer
+to :divResult p                 ; a struct
+to.size: 3 [:i32] p             ; 3 integers
+to [3 :i32] p                   ; (the same)
+to.size: 16 :binary p           ; 16 bytes
+```
+
+...and store any value as a native type, in a `:binary`:
+
+```arturo
+b: to.as: :u32 :binary 1000
+print b                         ; E8 03 00 00
+print to :u32 b                 ; 1000
+```
+
+> [!WARNING] A native function can do anything - and Arturo has to trust the description we give: a wrong type, or a buffer that's too small, will not be caught - it will simply crash.
