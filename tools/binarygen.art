@@ -39,7 +39,7 @@ loop sort list "files" 'filename [
             checksumOutput: execute ~"sha256sum |filename|"
             checksum: first split.words checksumOutput
             
-            ; Parse artifact name: arturo-VERSION-OS-ARCH[-ui][-legacy]
+            ; Parse artifact name: arturo-VERSION-OS-ARCH[-ui][-legacy|-musl]
             ; (or, for older releases: arturo-VERSION-OS-ARCH[-mini|-noui][-legacy])
             allParts: split.by: "-" artifactName
             parts: drop.times: 2 allParts
@@ -49,6 +49,7 @@ loop sort list "files" 'filename [
             arch: get parts 1
             extra: drop.times: 2 parts
             legacy: contains? extra "legacy"
+            musl: contains? extra "musl"
             
             ; standard (without UI) or ui
             mode: switch oldNaming? [
@@ -90,8 +91,8 @@ loop sort list "files" 'filename [
                 checksum: checksum
             ]
 
-            ; legacy & noui builds aren't listed on the downloads page
-            unless or? legacy mode = "noui" [
+            ; legacy, musl & noui builds aren't listed on the downloads page
+            unless any? @[legacy musl mode = "noui"] [
                 binaries\[os]\arch\[arch]\[mode]: entry
             ]
             
