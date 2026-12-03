@@ -6,7 +6,7 @@ The Files module provides powerful functions for file operations, with intellige
 ### Key Concepts
 
 - Smart source detection (URLs, files, direct content)
-- Support for multiple file formats (JSON, CSV, XML, etc.)
+- Support for multiple file formats (JSON, YAML, CSV, XML, etc.)
 - File system operations (copy, move, delete)
 - Directory handling and path manipulation
 - Automatic format detection and parsing
@@ -58,6 +58,11 @@ data: read.json "{\"key\":\"value\"}"    ; from string
 ; writing data as JSON
 write.json data "output.json"            ; to file
 jsonStr: write.json data ø               ; to string
+
+; or YAML - which works exactly the same way
+config: read.yaml "config.yaml"          ; parse YAML
+write.yaml data "output.yaml"            ; to file
+yamlStr: write.yaml.compact data ø       ; to string, in flow style
 
 ; other supported formats
 content: read.csv "data.csv"             ; parse CSV
