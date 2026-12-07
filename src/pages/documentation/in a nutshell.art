@@ -464,5 +464,40 @@ print a                                         ; NAME: Bob, SURNAME: Doe, AGE: 
 ; sorting user objects (using custom comparator)
 print sort @[a b]                                     ; Jane..., Bob...
 print sort.descending @[a b]                          ; Bob..., Jane...       
+
+;---------------------------------
+; CONCURRENCY
+;---------------------------------
+
+; running code in the background (as a task)
+t: do.async [
+    pause 100
+    2 + 3
+]
+print "doing other stuff..."                    ; doing other stuff...
+print wait t                                    ; 5
+
+; waiting for many tasks at once
+tasks: map 1..3 'x -> do.async [x * 10]
+print wait.all tasks                            ; 10 20 30
+
+; doing something when a task is done
+t: do.async [pause 50 42]
+on.done.with:'r t [ print ["got:" r] ]
+wait t                                          ; got: 42
+
+; running iterators in parallel
+print map.parallel 1..5 'x -> x ^ 2             ; 1 4 9 16 25
+
+; events
+tick: event 'tick
+on.with:'n tick [ print ["tick" n] ]
+emit.with: 1 tick                               ; tick 1
+
+; channels
+results: channel.unbounded 'results
+loop 1..3 'x -> send results x * x
+print receive results                           ; 1
+print receive results                           ; 4
 ```
 }
