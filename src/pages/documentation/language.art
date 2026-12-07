@@ -535,6 +535,15 @@ print "name\tage"
   x: ««this is "a string" - with \n taken literally»»
   ```
 
+**Tagged strings**
+
+- curly-brace blocks (normal or verbatim) may also start with a `!` and a tag, saying what kind of content they hold: e.g. `{!md ...}`, `{!html ...}`, `{!css ...}`, `{!js ...}`, `{!sql ...}` or `{!sh ...}`. For Arturo itself, they are just strings; the tag is there for editors (e.g. for highlighting the embedded code) - and for whoever reads it:
+  ```arturo
+  page: {!html
+      <h1>Hello world!</h1>
+  }
+  ```
+
 > [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/strings/render">render</a></code> (or `~`) to process it accordingly: e.g. 
 > ```arturo
 > x: 2
