@@ -56,6 +56,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:error](#error)
        - [:errorKind](#errorKind)
        - [:any](#any)
+       - [:nothing](#nothing)
 - [Important concepts](#important-concepts)
    * [Precedence and evaluation](#precedence-and-evaluation)
        - [The right-to-left rule](#the-right-to-left-rule)
@@ -1252,6 +1253,16 @@ case x [
 ```
 
 You won't typically create `:any` values directly, but you'll see it used in function documentation, type checking contexts, and as a pattern matcher to indicate maximum flexibility in what values are accepted.
+
+<h4 id="nothing">:nothing</h4>
+
+The `:nothing` type is another meta-type, like `:any`: it stands for *no value at all*. You won't ever have a `:nothing` value in your hands, but you'll see it in function signatures, e.g. for functions that don't return anything (like <code><a href="../library/io/print">print</a></code>):
+
+```arturo
+info 'print
+; ...
+; returns  :nothing
+```
 
 <h2 id="important-concepts">Important concepts</h2>
 
