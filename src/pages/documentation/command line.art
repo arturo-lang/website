@@ -88,6 +88,13 @@ To specify a custom name for the executable:
 arturo --bundle <script> --as myapp
 ```
 
+The bundler includes only what your script actually uses. If some built-ins or modules are only reached dynamically (e.g. through `do` or `call`), you can include them explicitly - or everything, if no names are given:
+
+```bash
+arturo --bundle <script> --implicit:shuffle,Strings
+arturo --bundle <script> --implicit
+```
+
 > [!CAUTION] This feature is experimental and may change in future versions
 
 <h4 id="working-with-bytecode">Working with bytecode</h4>
@@ -142,6 +149,12 @@ To install a package:
 arturo --package install grafito
 ```
 
+Or a specific version of it:
+
+```bash
+arturo --package install grafito 0.2.12
+```
+
 > [!TIP] If you use `import 'grafito!` in the REPL or a script and the package isn't installed, Arturo will automatically install it for you
 
 <h4 id="uninstall-a-package">Uninstall a package</h4>
@@ -150,6 +163,12 @@ To uninstall a previously installed package:
 
 ```bash
 arturo --package uninstall grafito
+```
+
+Or just a specific version of it:
+
+```bash
+arturo --package uninstall grafito 0.2.12
 ```
 
 <h4 id="update-all-packages">Update all packages</h4>
