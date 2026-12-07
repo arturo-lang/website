@@ -844,7 +844,7 @@ define :car [
     ; as previously
 
     string: method [][
-        return "CAR :: " ++ \name
+        return "CAR :: " ++ \brand
     ]
 ]
 myCar: to :car ["Volvo C30" 100`km/h]!
