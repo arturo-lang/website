@@ -463,7 +463,7 @@ A string is nothing but a series of characters, seen as one unit. In Arturo, to 
   line
   ```
 
-> [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/string/render">render</a></code> (or `~`) to process it accordingly: e.g. 
+> [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/strings/render">render</a></code> (or `~`) to process it accordingly: e.g. 
 > ```arturo
 > x: 2
 > print ~"my variable is: |x|"
