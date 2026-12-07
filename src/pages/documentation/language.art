@@ -50,6 +50,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:binary](#binary)
        - [:bytecode](#bytecode)
        - [:error](#error)
+       - [:errorKind](#errorKind)
        - [:any](#any)
 - [Important concepts](#important-concepts)
    * [Precedence and evaluation](#precedence-and-evaluation)
@@ -1153,6 +1154,17 @@ if error? result [
 
 Error values contain information about what went wrong and can be inspected to handle different error conditions appropriately.
 
+
+<h4 id="errorKind">:errorKind</h4>
+
+Error kinds tell us what kind of error an `:error` value is: `arithmeticError`, `typeError`, `indexError`, `nameError`, `systemError`, and so on. They are all predefined constants (see the <a href="../library/exceptions">Exceptions</a> module) - and we can check an error's kind through its `kind` field:
+
+```arturo
+e: try [1/0]
+
+if e\kind = arithmeticError ->
+    print "oops, division by zero!"
+```
 
 <h4 id="any">:any</h4>
 
