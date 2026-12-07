@@ -539,10 +539,11 @@ print "name\tage"
 
 **Safe strings**
 
-- using double smart-quotes: everything between `««` and `»»` is taken exactly as-is - quotes, backslashes, newlines and all (nothing is escaped, and they may span more than one line):
-  ```arturo
-  x: ««this is "a string" - with \n taken literally»»
-  ```
+- using double smart-quotes: everything between <code>&laquo;<span>&laquo;</span></code> and <code>&raquo;<span>&raquo;</span></code> is taken exactly as-is - quotes, backslashes, newlines and all (nothing is escaped, and they may span more than one line):
+
+<pre class="language-arturo"><code class="language-arturo">x: &laquo;<span>&laquo;</span>this is "a string" - with \n taken literally&raquo;<span>&raquo;</span></code></pre>
+
+<!-- (no literal double guillemets on this page: the site's templates use them themselves) -->
 
 **Tagged strings**
 
