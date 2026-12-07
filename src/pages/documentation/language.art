@@ -49,6 +49,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:socket](#socket)
        - [:task](#task)
        - [:event](#event)
+       - [:channel](#channel)
        - [:binary](#binary)
        - [:bytecode](#bytecode)
        - [:error](#error)
@@ -1113,6 +1114,19 @@ emit.with: 42 dataReady     ; got: 42
 ```
 
 For more, have a look into the <a href="../library/events">Events</a> library module.
+
+<h4 id="channel">:channel</h4>
+
+Channels are a way for concurrent pieces of code (e.g. tasks) to safely pass values to one another. We create one using <code><a href="../library/streams/channel">channel</a></code>, and then <code><a href="../library/streams/send">send</a></code> values through it - or <code><a href="../library/streams/receive">receive</a></code> them:
+
+```arturo
+jobs: channel.bounded: 10 'jobs     ; up to 10 values at a time
+
+send jobs 42
+print receive jobs                  ; 42
+```
+
+For more, have a look into the <a href="../library/streams">Streams</a> library module.
 
 <h4 id="binary">:binary</h4>
 
