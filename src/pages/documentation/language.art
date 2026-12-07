@@ -47,6 +47,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:date](#date)
        - [:database](#database)
        - [:socket](#socket)
+       - [:task](#task)
        - [:binary](#binary)
        - [:bytecode](#bytecode)
        - [:error](#error)
@@ -1083,6 +1084,18 @@ If you want to create one, just have a look at the quick example below, using <c
 ; start a server listening on port 18966
 server: listen 18966    ; and, yes, that's a socket!
 ```
+
+<h4 id="task">:task</h4>
+
+Tasks represent work that runs in the background (asynchronously) - and whose result will be available at some point. They are mostly created with `.async`, e.g. with <code><a href="../library/core/do">do</a></code>, and we can get their result using <code><a href="../library/tasks/wait">wait</a></code>:
+
+```arturo
+t: do.async [2 + 3]     ; t is a :task
+
+print wait t            ; 5
+```
+
+For more, have a look into the <a href="../library/tasks">Tasks</a> library module.
 
 <h4 id="binary">:binary</h4>
 
