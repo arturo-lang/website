@@ -357,6 +357,14 @@ x: 2
 y: 876528347613438247982374913423423947329
 ```
 
+Integers may also be written in hexadecimal (`0x`), binary (`0b`) or octal (`0o`) notation:
+
+```arturo
+a: 0xFF         ; 255
+b: 0b1010       ; 10
+c: 0o17         ; 15
+```
+
 <h4 id="floating">:floating</h4>
 
 Floating values are basically floating-point numbers, that is: decimals. They begin with an initial all-digit part, followed by a `.` (dot) and another all-digit part: `[0-9]+\.[0-9]+`
