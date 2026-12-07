@@ -1029,26 +1029,26 @@ do bcode
 ; we can also inspect it
 inspect bcode
 ; [ :bytecode
-;         ================================
-;          DATA
-;         ================================
-;         0: [ :block
-;                 print :word
-;                 x :word
-;         ]
-;         1: x :literal
-; 
-;         ================================
-;          CODE
-;         ================================
-;         push0
-;         eol                  #4
-;         push1
-;         consti10
-;         consti1
-;         range
-;         loop
-;         end
+;     ================================
+;      DATA
+;     ================================
+;     0: [ :block
+;         print :word
+;         x :word
+;     ]
+;     1: x :literal
+;
+;     ================================
+;      CODE
+;     ================================
+;     push0
+;     push1
+;     consti10
+;     consti1
+;     eol                 #3
+;     range
+;     loop
+;     end
 ; ]
 ```
 
