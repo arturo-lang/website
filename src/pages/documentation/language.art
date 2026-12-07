@@ -373,6 +373,13 @@ Floating values are basically floating-point numbers, that is: decimals. They be
 pi: 3.14159
 ```
 
+For very big or very small numbers, you may also use scientific notation:
+
+```arturo
+a: 1.5e3        ; 1500.0
+b: 2e-2         ; 0.02
+```
+
 <h4 id="complex">:complex</h4>
 
 Even though there is no special syntax for defining a complex number, you can always create one using <code><a href="../library/types/to">to</a></code>. Arturo comes with full support for complex numbers and all the associated operations.
