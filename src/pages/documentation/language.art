@@ -8,6 +8,7 @@ This single page provides the definitive reference: everything you need to know 
 
 - [Introduction](#introduction)
 - [The basics](#the-basics)
+   * [Comments](#comments)
    * [Words](#words)
    * [Labels](#labels)
    * [Symbols](#symbols)
@@ -90,6 +91,29 @@ Once you learn what the language [**building blocks**](#the-basics) are & a few 
 So, let's get to the gist of the matter!
 
 <h2 id="the-basics">The basics</h2>
+
+<h3 id="comments">Comments</h3>
+
+Comments in Arturo start with a `;` (semicolon) and go on until the end of the line. They can be on a line of their own, or after some code:
+
+```arturo
+; this is a comment
+x: 2        ; and so is this
+```
+
+Comments starting with a double semicolon (`;;`) at the beginning of a function's body are *documentation* comments: they describe the function, and whatever they say shows up with <code><a href="../library/reflection/info">info</a></code>:
+
+```arturo
+double: function [x][
+    ;; description: « doubles given number
+    ;; returns: :integer
+    x * 2
+]
+
+info 'double
+```
+
+> [!TIP] A first line starting with `#!` (a *shebang*, e.g. `#!/usr/bin/env arturo`) is ignored as well: so that you can run your scripts directly, as executables.
 
 <h3 id="words">Words</h3>
 
