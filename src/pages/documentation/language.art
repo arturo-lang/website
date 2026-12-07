@@ -105,6 +105,8 @@ In Arturo, a *word* may have 3 main different uses:
 - refer to an action, which does something (that is: a function, e.g. `doSomething`) - Arturo comes with hundreds already defined in its standard library
 - refer to nothing (that is: a word without meaning, as in the `[lorem ipsum]` example above)
 
+And, as a value (e.g. inside a block, before it's evaluated), a word is of type `:word`.
+
 <h3 id="labels">Labels</h3>
 
 A label is nothing but Arturo's way of assigning meaning (to be read as a value) to a word - what you would normally call *variable assignment* or *variable initialization*. (In Arturo, these two terms can be used interchangeably, since there is practically no difference: you can set and re-define a word/variable as many times as you wish).
@@ -119,6 +121,8 @@ That was it: from now on, `x` will mean `2` (until and if it's changed). So if y
 print x
 ```
 ...Arturo will print `2` for you.
+
+As a value, a label is of type `:label`.
 
 <h3 id="symbols">Symbols</h3>
 
@@ -141,6 +145,8 @@ So, you could just as well write:
 print 2 + 3
 ```
 Only, this time you're expressing it more like you would in a normal math expression: with *infix notation*.
+
+As a value, a symbol is of type `:symbol`.
 
 Here is the complete list of symbols recognized in Arturo, along with their predefined usage - if any:
 
