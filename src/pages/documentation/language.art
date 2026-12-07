@@ -51,6 +51,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:event](#event)
        - [:channel](#channel)
        - [:binary](#binary)
+       - [:pointer](#pointer)
        - [:bytecode](#bytecode)
        - [:error](#error)
        - [:errorKind](#errorKind)
@@ -1137,6 +1138,18 @@ print to :binary "Hello world!"
 
 ; would print 48 65 6C 6C 6F 20 77 6F 72 6C 64 21
 ```
+
+<h4 id="pointer">:pointer</h4>
+
+Pointers are addresses of native memory, used when talking to native (C) code. You'll come across them mostly as values returned by native functions - or when allocating native memory yourself, using <code><a href="../library/native/allocate">allocate</a></code>:
+
+```arturo
+buf: allocate 64        ; buf is a :pointer
+
+print size to :binary buf   ; 64
+```
+
+For more, have a look into the <a href="../library/native">Native</a> library module.
 
 <h4 id="bytecode">:bytecode</h4>
 
