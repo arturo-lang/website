@@ -528,6 +528,13 @@ print "name\tage"
   line
   ```
 
+**Safe strings**
+
+- using double smart-quotes: everything between `««` and `»»` is taken exactly as-is - quotes, backslashes, newlines and all (nothing is escaped, and they may span more than one line):
+  ```arturo
+  x: ««this is "a string" - with \n taken literally»»
+  ```
+
 > [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/strings/render">render</a></code> (or `~`) to process it accordingly: e.g. 
 > ```arturo
 > x: 2
