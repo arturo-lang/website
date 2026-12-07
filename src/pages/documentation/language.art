@@ -58,6 +58,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:errorKind](#errorKind)
        - [:any](#any)
        - [:nothing](#nothing)
+   * [Custom types](#custom-types)
 - [Important concepts](#important-concepts)
    * [Precedence and evaluation](#precedence-and-evaluation)
        - [The right-to-left rule](#the-right-to-left-rule)
@@ -1289,6 +1290,56 @@ info 'print
 ; ...
 ; returns  :nothing
 ```
+
+<h3 id="custom-types">Custom types</h3>
+
+Apart from the built-in types, we can also define our own: think "classes" in other languages. For that, we have <code><a href="../library/types/define">define</a></code>.
+
+The simplest custom type is just a list of fields:
+
+```arturo
+define :point [x y]
+
+p: to :point [1 2]
+print p             ; [x:1 y:2]
+print p\x           ; 1
+```
+
+But a type may also have a constructor (`init`) and methods - that is: functions that have access to the object itself, through `this` (or just `\`):
+
+```arturo
+define :person [
+    init: constructor [name age]    ; sets this\name & this\age
+
+    greet: method [][
+        print ["Hi, I'm" \name]
+    ]
+]
+
+john: to :person ["John" 38]!
+john\greet          ; Hi, I'm John
+print john\age      ; 38
+```
+
+> [!TIP] Notice the `!` after <code><a href="../library/types/to">to</a></code>: we need it, whenever we're going to use our object's methods (see: [Exclamation-mark operator](#exclamation-mark-operator)).
+
+Types may also inherit from other types, using `is`:
+
+```arturo
+define :employee is :person [
+    work: method [][
+        print [\name "is working"]
+    ]
+]
+
+jane: to :employee ["Jane" 30]!
+jane\greet          ; Hi, I'm Jane
+jane\work           ; Jane is working
+
+print is? :person jane      ; true
+```
+
+Last but not least, custom types can define *magic methods*: e.g. how they are printed, compared or added together. (For the complete list, see: [:method](#method)).
 
 <h2 id="important-concepts">Important concepts</h2>
 
