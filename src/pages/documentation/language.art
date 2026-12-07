@@ -52,12 +52,12 @@ This single page provides the definitive reference: everything you need to know 
        - [:channel](#channel)
        - [:binary](#binary)
        - [:pointer](#pointer)
-       - [Native types](#native-types)
        - [:bytecode](#bytecode)
        - [:error](#error)
        - [:errorKind](#errorKind)
        - [:any](#any)
        - [:nothing](#nothing)
+   * [Native types](#native-types)
    * [Custom types](#custom-types)
 - [Important concepts](#important-concepts)
    * [Precedence and evaluation](#precedence-and-evaluation)
@@ -1154,31 +1154,6 @@ print size to :binary buf   ; 64
 
 For more, have a look into the <a href="../library/native">Native</a> library module.
 
-<h4 id="native-types">Native types</h4>
-
-Apart from Arturo's own types, there are also *native* ones, mirroring the number types of C: 
-
-- integers: `:i8`, `:i16`, `:i32`, `:i64` (signed) and `:u8`, `:u16`, `:u32`, `:u64` (unsigned)
-- floating-point numbers: `:f32`, `:f64`
-- platform-dependent ones: `:cint`, `:cuint`, `:clong`, `:culong`, `:csize`
-
-These are mainly meant for talking to native (C) code - that is: for describing the parameters and return values of <code><a href="../library/native/foreign">foreign</a></code> functions:
-
-```arturo
-power: foreign 'pow [x :f64 y :f64] :f64
-
-print power 2 10        ; 1024.0
-```
-
-There are no native values as such: they are normal Arturo numbers - the native types just say what kind of number fits. So you may also use them for checking whether some number fits, or in function signatures:
-
-```arturo
-print is? :u8 200       ; true
-print is? :u8 300       ; false
-
-f: function [n :u8][ n * 2 ]
-```
-
 <h4 id="bytecode">:bytecode</h4>
 
 Bytecode values cannot be constructed literally. However, you can create them indirectly, e.g. using the function <code><a href="../library/types/to">to</a></code>.
@@ -1289,6 +1264,31 @@ The `:nothing` type is another meta-type, like `:any`: it stands for *no value a
 info 'print
 ; ...
 ; returns  :nothing
+```
+
+<h3 id="native-types">Native types</h3>
+
+Apart from Arturo's own types, there are also *native* ones, mirroring the number types of C: 
+
+- integers: `:i8`, `:i16`, `:i32`, `:i64` (signed) and `:u8`, `:u16`, `:u32`, `:u64` (unsigned)
+- floating-point numbers: `:f32`, `:f64`
+- platform-dependent ones: `:cint`, `:cuint`, `:clong`, `:culong`, `:csize`
+
+These are mainly meant for talking to native (C) code - that is: for describing the parameters and return values of <code><a href="../library/native/foreign">foreign</a></code> functions:
+
+```arturo
+power: foreign 'pow [x :f64 y :f64] :f64
+
+print power 2 10        ; 1024.0
+```
+
+There are no native values as such: they are normal Arturo numbers - the native types just say what kind of number fits. So you may also use them for checking whether some number fits, or in function signatures:
+
+```arturo
+print is? :u8 200       ; true
+print is? :u8 300       ; false
+
+f: function [n :u8][ n * 2 ]
 ```
 
 <h3 id="custom-types">Custom types</h3>
