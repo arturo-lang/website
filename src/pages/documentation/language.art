@@ -81,7 +81,7 @@ Let's try to resume some key points of Arturo's no-syntax:
 - A block has no meaning until it is given one, or interpreted within some specific context, that is: `[ lorem ipsum ]` is perfectly valid Arturo code, until you try to "run" it - where the interpreter will complain that it has no idea what `lorem` and `ipsum` is. Pretty much like if I tell you a word in Swahili - you'll most likely need a dictionary to figure out what it might mean.
 - There are <u>no reserved "keywords"</u>. Every word can be re-defined.
 - You can format your code any way you want: no semicolons to add, no obligatory newlines, no commas, no parentheses, no Python-style indentation rules
-- Every **function** expects a pre-determined number of arguments. Initially, we check during evaluation, and during runtime, we "consume" values until we reach the number of arguments required.
+- Every **function** expects a pre-determined number of arguments: when it's called, it simply "consumes" as many values as it needs - no parentheses or commas required.
 
 As you can see, there is not much to learn from scratch here:
 
