@@ -1053,7 +1053,7 @@ inspect bcode
 
 Error values represent runtime errors in Arturo. They are typically created automatically when something goes wrong, but can also be constructed manually for error handling purposes.
 
-While you cannot create error values with literal syntax, they can be generated using the <code><a href="../library/core/throw">throw</a></code> function or caught during error handling:
+While you cannot create error values with literal syntax, they can be generated using the <code><a href="../library/exceptions/throw">throw</a></code> function or caught during error handling:
 
 ```arturo
 ; Errors are typically caught when operations fail
