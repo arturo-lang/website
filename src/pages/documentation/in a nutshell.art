@@ -367,7 +367,7 @@ sort.descending arr         ; => [5 4 3 2 1]
 map 1..10 [x][2*x]          ; => [2 4 6 8 10 12 14 16 18 20]
 map 1..10 'x -> 2*x         ; same as above
 map 1..10 => [2 * &]        ; same as above
-map 1..10 => [2*]           ; same as above
+map 1..10 => [2*&]          ; same as above
 
 ; selecting/filtering array values
 select 1..10 [x][odd? x]    ; => [1 3 5 7 9]
