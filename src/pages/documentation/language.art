@@ -467,6 +467,26 @@ A string is nothing but a series of characters, seen as one unit. In Arturo, to 
 - using double quotes: ```x: "this is a string"``` (with escaped characters)
 - using right *smart-quote* notation ```x: « This is a string``` (in this case, everything following `«` till the end of the line will be stripped and considered one string)
 
+Within double quotes, you may use the following escape sequences:
+
+<table><tr><th>Sequence</th><th>Meaning</th></tr>
+<tr><td><code>\n</code></td><td>newline</td></tr>
+<tr><td><code>\r</code></td><td>carriage return</td></tr>
+<tr><td><code>\t</code></td><td>tab</td></tr>
+<tr><td><code>\v</code></td><td>vertical tab</td></tr>
+<tr><td><code>\f</code></td><td>form feed</td></tr>
+<tr><td><code>\b</code></td><td>backspace</td></tr>
+<tr><td><code>\a</code></td><td>alert (bell)</td></tr>
+<tr><td><code>\e</code></td><td>escape (e.g. for terminal colors)</td></tr>
+<tr><td><code>\xHH</code></td><td>the character with given hexadecimal code (e.g. <code>\x41</code> is <code>A</code>)</td></tr>
+<tr><td><code>\"</code> <code>\'</code> <code>\\</code> <code>\/</code></td><td>a double quote, a single quote, a backslash, a slash</td></tr>
+</table>
+
+```arturo
+print "first line\nsecond line"
+print "name\tage"
+```
+
 **Multi-line strings**
 
 - using curly-brace blocks (the result will be stripped and un-indented):
