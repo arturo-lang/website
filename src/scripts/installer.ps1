@@ -19,6 +19,11 @@ $TMP_DIR = ""
 
 $VERSION_TYPE = "%<[channel]>%"
 
+# where the files are: "" (stable), "latest/" or "test/"
+# (and "", if the script hasn't been preprocessed)
+$BASE_PATH = "%<[basePath]>%"
+if ($BASE_PATH.StartsWith("%<")) { $BASE_PATH = "" }
+
 # with UI (webview, dialogs, clipboard) or not:
 # the default is without (i.e. no dependencies at all)
 $WITH_UI = $null
@@ -207,7 +212,7 @@ function Test-Url {
 ################################################
 
 function Get-Version {
-    $path = if ($VERSION_TYPE -eq "latest") { "latest/" } else { "" }
+    $path = $BASE_PATH
     $version_url = "$BASE_URL/${path}files/VERSION"
     
     try {
@@ -219,7 +224,7 @@ function Get-Version {
 }
 
 function Download-Arturo {
-    $path = if ($VERSION_TYPE -eq "latest") { "latest/" } else { "" }
+    $path = $BASE_PATH
     $ARTIFACT_NAME = "arturo-$script:VERSION-$script:OS-$script:ARCH"
 
     # current releases: nothing for builds without UI, -ui for the ones with

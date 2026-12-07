@@ -20,6 +20,11 @@ TMP_DIR=""
 
 VERSION_TYPE="%<[channel]>%"
 
+# where the files are: "" (stable), "latest/" or "test/"
+# (and "", if the script hasn't been preprocessed)
+BASE_PATH="%<[basePath]>%"
+case "$BASE_PATH" in "%<"*) BASE_PATH="";; esac
+
 # with UI (webview, dialogs, clipboard) or not:
 # the default is without (i.e. no dependencies at all)
 WITH_UI=""
@@ -343,7 +348,7 @@ check_deps() {
 ################################################
 
 get_version() {
-    local path=$([ "$VERSION_TYPE" = "latest" ] && echo "latest/" || echo "")
+    local path="$BASE_PATH"
     local version_url="$BASE_URL/${path}files/VERSION"
 
     VERSION=$(fetch "$version_url" -) || error "Could not fetch version information"
@@ -351,7 +356,7 @@ get_version() {
 }
 
 download_arturo() {
-    local path=$([ "$VERSION_TYPE" = "latest" ] && echo "latest/" || echo "")
+    local path="$BASE_PATH"
     ARTIFACT_NAME="arturo-${VERSION}-${OS}-${ARCH}"
 
     # current releases: nothing for builds without UI, -ui for the ones with
