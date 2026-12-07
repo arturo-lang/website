@@ -1,8 +1,6 @@
 description: « Cryptography- or encoding-related functions
 overview: ---
 
-# Crypto
-
 The Crypto module provides basic cryptographic functions and encoding utilities. It includes support for hashing, CRC calculation, and various encoding/decoding operations.
 
 ### Key Concepts
