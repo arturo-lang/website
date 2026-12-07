@@ -257,6 +257,7 @@ Here is the complete list of symbols recognized in Arturo, along with their pred
 <tr><td><code>::</code></td><td><a href="#double-colon-operator">syntactic sugar</a></td></tr>
 <tr><td><code>:=</code></td><td><i>alias of</i> <code><a href="../library/quantities/conforms-">conforms?</a></code> (infix)</td></tr>
 <tr><td><code>||</code></td><td>-</td></tr>
+<tr><td><code>_</code></td><td><i>alias of</i> <code><a href="../library/core/any">any</a></code></td></tr>
 <tr><td><code>∅</code></td><td><i>alias of</i> <code><a href="../library/core/null">null</a></code></td></tr>
 <tr><td><code>∞</code></td><td><i>alias of</i> <code><a href="../library/numbers/infinite">infinite</a></code></td></tr> 
 <tr><td><code>∑</code></td><td><i>alias of</i> <code><a href="../library/numbers/sum">sum</a></code> (prefix)</td></tr>
