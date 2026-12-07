@@ -26,9 +26,11 @@ changes: #[
         'keywordRest
     ]
     "src/scripts/installer.sh": [
+        'basePath
         'channel
     ]
     "src/scripts/installer.ps1": [
+        'basePath
         'channel
     ]
 ]
