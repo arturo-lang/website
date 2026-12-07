@@ -855,6 +855,8 @@ print myCar ; this would print: CAR :: Volvo C30
 **Supported Magic methods:**
 
 ```
+init: method [...]          ; to :type [...]! (the constructor)
+
 get: method [what]          ; this\what
 set: method [what, value]   ; this\what: value
 
@@ -881,6 +883,7 @@ neg: method []          ; neg this
 
 key?: method [key]          ; key? this key
 contains?: method [field]   ; contains? this field
+size: method []             ; size this
 
 append: method [what]   ; this ++ what
 remove: method [what]   ; this -- what
