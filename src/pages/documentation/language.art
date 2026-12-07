@@ -8,6 +8,7 @@ This single page provides the definitive reference: everything you need to know 
 
 - [Introduction](#introduction)
 - [The basics](#the-basics)
+   * [Comments](#comments)
    * [Words](#words)
    * [Labels](#labels)
    * [Symbols](#symbols)
@@ -46,10 +47,18 @@ This single page provides the definitive reference: everything you need to know 
        - [:date](#date)
        - [:database](#database)
        - [:socket](#socket)
+       - [:task](#task)
+       - [:event](#event)
+       - [:channel](#channel)
        - [:binary](#binary)
+       - [:pointer](#pointer)
        - [:bytecode](#bytecode)
        - [:error](#error)
+       - [:errorKind](#errorKind)
        - [:any](#any)
+       - [:nothing](#nothing)
+   * [Native types](#native-types)
+   * [Custom types](#custom-types)
 - [Important concepts](#important-concepts)
    * [Precedence and evaluation](#precedence-and-evaluation)
        - [The right-to-left rule](#the-right-to-left-rule)
@@ -81,7 +90,7 @@ Let's try to resume some key points of Arturo's no-syntax:
 - A block has no meaning until it is given one, or interpreted within some specific context, that is: `[ lorem ipsum ]` is perfectly valid Arturo code, until you try to "run" it - where the interpreter will complain that it has no idea what `lorem` and `ipsum` is. Pretty much like if I tell you a word in Swahili - you'll most likely need a dictionary to figure out what it might mean.
 - There are <u>no reserved "keywords"</u>. Every word can be re-defined.
 - You can format your code any way you want: no semicolons to add, no obligatory newlines, no commas, no parentheses, no Python-style indentation rules
-- Every **function** expects a pre-determined number of arguments. Initially, we check during evaluation, and during runtime, we "consume" values until we reach the number of arguments required.
+- Every **function** expects a pre-determined number of arguments: when it's called, it simply "consumes" as many values as it needs - no parentheses or commas required.
 
 As you can see, there is not much to learn from scratch here:
 
@@ -90,6 +99,29 @@ Once you learn what the language [**building blocks**](#the-basics) are & a few 
 So, let's get to the gist of the matter!
 
 <h2 id="the-basics">The basics</h2>
+
+<h3 id="comments">Comments</h3>
+
+Comments in Arturo start with a `;` (semicolon) and go on until the end of the line. They can be on a line of their own, or after some code:
+
+```arturo
+; this is a comment
+x: 2        ; and so is this
+```
+
+Comments starting with a double semicolon (`;;`) at the beginning of a function's body are *documentation* comments: they describe the function, and whatever they say shows up with <code><a href="../library/reflection/info">info</a></code>:
+
+```arturo
+double: function [x][
+    ;; description: « doubles given number
+    ;; returns: :integer
+    x * 2
+]
+
+info 'double
+```
+
+> [!TIP] A first line starting with `#!` (a *shebang*, e.g. `#!/usr/bin/env arturo`) is ignored as well: so that you can run your scripts directly, as executables.
 
 <h3 id="words">Words</h3>
 
@@ -105,6 +137,8 @@ In Arturo, a *word* may have 3 main different uses:
 - refer to an action, which does something (that is: a function, e.g. `doSomething`) - Arturo comes with hundreds already defined in its standard library
 - refer to nothing (that is: a word without meaning, as in the `[lorem ipsum]` example above)
 
+And, as a value (e.g. inside a block, before it's evaluated), a word is of type `:word`.
+
 <h3 id="labels">Labels</h3>
 
 A label is nothing but Arturo's way of assigning meaning (to be read as a value) to a word - what you would normally call *variable assignment* or *variable initialization*. (In Arturo, these two terms can be used interchangeably, since there is practically no difference: you can set and re-define a word/variable as many times as you wish).
@@ -119,6 +153,8 @@ That was it: from now on, `x` will mean `2` (until and if it's changed). So if y
 print x
 ```
 ...Arturo will print `2` for you.
+
+As a value, a label is of type `:label`.
 
 <h3 id="symbols">Symbols</h3>
 
@@ -141,6 +177,8 @@ So, you could just as well write:
 print 2 + 3
 ```
 Only, this time you're expressing it more like you would in a normal math expression: with *infix notation*.
+
+As a value, a symbol is of type `:symbol`.
 
 Here is the complete list of symbols recognized in Arturo, along with their predefined usage - if any:
 
@@ -227,6 +265,7 @@ Here is the complete list of symbols recognized in Arturo, along with their pred
 <tr><td><code>::</code></td><td><a href="#double-colon-operator">syntactic sugar</a></td></tr>
 <tr><td><code>:=</code></td><td><i>alias of</i> <code><a href="../library/quantities/conforms-">conforms?</a></code> (infix)</td></tr>
 <tr><td><code>||</code></td><td>-</td></tr>
+<tr><td><code>_</code></td><td><i>alias of</i> <code><a href="../library/core/any">any</a></code></td></tr>
 <tr><td><code>∅</code></td><td><i>alias of</i> <code><a href="../library/core/null">null</a></code></td></tr>
 <tr><td><code>∞</code></td><td><i>alias of</i> <code><a href="../library/numbers/infinite">infinite</a></code></td></tr> 
 <tr><td><code>∑</code></td><td><i>alias of</i> <code><a href="../library/numbers/sum">sum</a></code> (prefix)</td></tr>
@@ -327,12 +366,27 @@ x: 2
 y: 876528347613438247982374913423423947329
 ```
 
+Integers may also be written in hexadecimal (`0x`), binary (`0b`) or octal (`0o`) notation:
+
+```arturo
+a: 0xFF         ; 255
+b: 0b1010       ; 10
+c: 0o17         ; 15
+```
+
 <h4 id="floating">:floating</h4>
 
 Floating values are basically floating-point numbers, that is: decimals. They begin with an initial all-digit part, followed by a `.` (dot) and another all-digit part: `[0-9]+\.[0-9]+`
 
 ```arturo
 pi: 3.14159
+```
+
+For very big or very small numbers, you may also use scientific notation:
+
+```arturo
+a: 1.5e3        ; 1500.0
+b: 2e-2         ; 0.02
 ```
 
 <h4 id="complex">:complex</h4>
@@ -422,6 +476,26 @@ A string is nothing but a series of characters, seen as one unit. In Arturo, to 
 - using double quotes: ```x: "this is a string"``` (with escaped characters)
 - using right *smart-quote* notation ```x: « This is a string``` (in this case, everything following `«` till the end of the line will be stripped and considered one string)
 
+Within double quotes, you may use the following escape sequences:
+
+<table><tr><th>Sequence</th><th>Meaning</th></tr>
+<tr><td><code>\n</code></td><td>newline</td></tr>
+<tr><td><code>\r</code></td><td>carriage return</td></tr>
+<tr><td><code>\t</code></td><td>tab</td></tr>
+<tr><td><code>\v</code></td><td>vertical tab</td></tr>
+<tr><td><code>\f</code></td><td>form feed</td></tr>
+<tr><td><code>\b</code></td><td>backspace</td></tr>
+<tr><td><code>\a</code></td><td>alert (bell)</td></tr>
+<tr><td><code>\e</code></td><td>escape (e.g. for terminal colors)</td></tr>
+<tr><td><code>\xHH</code></td><td>the character with given hexadecimal code (e.g. <code>\x41</code> is <code>A</code>)</td></tr>
+<tr><td><code>\"</code> <code>\'</code> <code>\\</code> <code>\/</code></td><td>a double quote, a single quote, a backslash, a slash</td></tr>
+</table>
+
+```arturo
+print "first line\nsecond line"
+print "name\tage"
+```
+
 **Multi-line strings**
 
 - using curly-brace blocks (the result will be stripped and un-indented):
@@ -463,7 +537,24 @@ A string is nothing but a series of characters, seen as one unit. In Arturo, to 
   line
   ```
 
-> [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/string/render">render</a></code> (or `~`) to process it accordingly: e.g. 
+**Safe strings**
+
+- using double smart-quotes: everything between <code>&laquo;<span>&laquo;</span></code> and <code>&raquo;<span>&raquo;</span></code> is taken exactly as-is - quotes, backslashes, newlines and all (nothing is escaped, and they may span more than one line):
+
+<pre class="language-arturo"><code class="language-arturo">x: &laquo;<span>&laquo;</span>this is "a string" - with \n taken literally&raquo;<span>&raquo;</span></code></pre>
+
+<!-- (no literal double guillemets on this page: the site's templates use them themselves) -->
+
+**Tagged strings**
+
+- curly-brace blocks (normal or verbatim) may also start with a `!` and a tag, saying what kind of content they hold: e.g. `{!md ...}`, `{!html ...}`, `{!css ...}`, `{!js ...}`, `{!sql ...}` or `{!sh ...}`. For Arturo itself, they are just strings; the tag is there for editors (e.g. for highlighting the embedded code) - and for whoever reads it:
+  ```arturo
+  page: {!html
+      <h1>Hello world!</h1>
+  }
+  ```
+
+> [!TIP] If you want your string to contain sub-expressions that will be evaluated on the fly - that is *string interpolation* - all you have to do is include your code inside the string within pipe-bars and then call the function <code><a href="../library/strings/render">render</a></code> (or `~`) to process it accordingly: e.g. 
 > ```arturo
 > x: 2
 > print ~"my variable is: |x|"
@@ -844,7 +935,7 @@ define :car [
     ; as previously
 
     string: method [][
-        return "CAR :: " ++ \name
+        return "CAR :: " ++ \brand
     ]
 ]
 myCar: to :car ["Volvo C30" 100`km/h]!
@@ -855,6 +946,8 @@ print myCar ; this would print: CAR :: Volvo C30
 **Supported Magic methods:**
 
 ```
+init: method [...]          ; to :type [...]! (the constructor)
+
 get: method [what]          ; this\what
 set: method [what, value]   ; this\what: value
 
@@ -881,6 +974,7 @@ neg: method []          ; neg this
 
 key?: method [key]          ; key? this key
 contains?: method [field]   ; contains? this field
+size: method []             ; size this
 
 append: method [what]   ; this ++ what
 remove: method [what]   ; this -- what
@@ -998,6 +1092,47 @@ If you want to create one, just have a look at the quick example below, using <c
 server: listen 18966    ; and, yes, that's a socket!
 ```
 
+<h4 id="task">:task</h4>
+
+Tasks represent work that runs in the background (asynchronously) - and whose result will be available at some point. They are mostly created with `.async`, e.g. with <code><a href="../library/core/do">do</a></code>, and we can get their result using <code><a href="../library/tasks/wait">wait</a></code>:
+
+```arturo
+t: do.async [2 + 3]     ; t is a :task
+
+print wait t            ; 5
+```
+
+For more, have a look into the <a href="../library/tasks">Tasks</a> library module.
+
+<h4 id="event">:event</h4>
+
+Events are named signals that different parts of a program can react to. We create one using <code><a href="../library/events/event">event</a></code>, register handlers for it with <code><a href="../library/events/on">on</a></code> and fire it with <code><a href="../library/events/emit">emit</a></code>:
+
+```arturo
+dataReady: event 'dataReady
+
+on.with:'payload dataReady [
+    print ["got:" payload]
+]
+
+emit.with: 42 dataReady     ; got: 42
+```
+
+For more, have a look into the <a href="../library/events">Events</a> library module.
+
+<h4 id="channel">:channel</h4>
+
+Channels are a way for concurrent pieces of code (e.g. tasks) to safely pass values to one another. We create one using <code><a href="../library/streams/channel">channel</a></code>, and then <code><a href="../library/streams/send">send</a></code> values through it - or <code><a href="../library/streams/receive">receive</a></code> them:
+
+```arturo
+jobs: channel.bounded: 10 'jobs     ; up to 10 values at a time
+
+send jobs 42
+print receive jobs                  ; 42
+```
+
+For more, have a look into the <a href="../library/streams">Streams</a> library module.
+
 <h4 id="binary">:binary</h4>
 
 Binary values are used to represent *binary* data, that is: an array of bytes. You cannot define them directly, however, you can certainly convert other data to binary.
@@ -1005,8 +1140,20 @@ Binary values are used to represent *binary* data, that is: an array of bytes. Y
 ```arturo
 print to :binary "Hello world!"
 
-; would print 4865 6C6C 6F20 776F 726C 6421
+; would print 48 65 6C 6C 6F 20 77 6F 72 6C 64 21
 ```
+
+<h4 id="pointer">:pointer</h4>
+
+Pointers are addresses of native memory, used when talking to native (C) code. You'll come across them mostly as values returned by native functions - or when allocating native memory yourself, using <code><a href="../library/native/allocate">allocate</a></code>:
+
+```arturo
+buf: allocate 64        ; buf is a :pointer
+
+print size to :binary buf   ; 64
+```
+
+For more, have a look into the <a href="../library/native">Native</a> library module.
 
 <h4 id="bytecode">:bytecode</h4>
 
@@ -1026,26 +1173,26 @@ do bcode
 ; we can also inspect it
 inspect bcode
 ; [ :bytecode
-;         ================================
-;          DATA
-;         ================================
-;         0: [ :block
-;                 print :word
-;                 x :word
-;         ]
-;         1: x :literal
-; 
-;         ================================
-;          CODE
-;         ================================
-;         push0
-;         eol                  #4
-;         push1
-;         consti10
-;         consti1
-;         range
-;         loop
-;         end
+;     ================================
+;      DATA
+;     ================================
+;     0: [ :block
+;         print :word
+;         x :word
+;     ]
+;     1: x :literal
+;
+;     ================================
+;      CODE
+;     ================================
+;     push0
+;     push1
+;     consti10
+;     consti1
+;     eol                 #3
+;     range
+;     loop
+;     end
 ; ]
 ```
 
@@ -1053,7 +1200,7 @@ inspect bcode
 
 Error values represent runtime errors in Arturo. They are typically created automatically when something goes wrong, but can also be constructed manually for error handling purposes.
 
-While you cannot create error values with literal syntax, they can be generated using the <code><a href="../library/core/throw">throw</a></code> function or caught during error handling:
+While you cannot create error values with literal syntax, they can be generated using the <code><a href="../library/exceptions/throw">throw</a></code> function or caught during error handling:
 
 ```arturo
 ; Errors are typically caught when operations fail
@@ -1068,6 +1215,17 @@ if error? result [
 
 Error values contain information about what went wrong and can be inspected to handle different error conditions appropriately.
 
+
+<h4 id="errorKind">:errorKind</h4>
+
+Error kinds tell us what kind of error an `:error` value is: `arithmeticError`, `typeError`, `indexError`, `nameError`, `systemError`, and so on. They are all predefined constants (see the <a href="../library/exceptions">Exceptions</a> module) - and we can check an error's kind through its `kind` field:
+
+```arturo
+e: try [1/0]
+
+if e\kind = arithmeticError ->
+    print "oops, division by zero!"
+```
 
 <h4 id="any">:any</h4>
 
@@ -1098,6 +1256,91 @@ case x [
 ```
 
 You won't typically create `:any` values directly, but you'll see it used in function documentation, type checking contexts, and as a pattern matcher to indicate maximum flexibility in what values are accepted.
+
+<h4 id="nothing">:nothing</h4>
+
+The `:nothing` type is another meta-type, like `:any`: it stands for *no value at all*. You won't ever have a `:nothing` value in your hands, but you'll see it in function signatures, e.g. for functions that don't return anything (like <code><a href="../library/io/print">print</a></code>):
+
+```arturo
+info 'print
+; ...
+; returns  :nothing
+```
+
+<h3 id="native-types">Native types</h3>
+
+Apart from Arturo's own types, there are also *native* ones, mirroring the number types of C: 
+
+- integers: `:i8`, `:i16`, `:i32`, `:i64` (signed) and `:u8`, `:u16`, `:u32`, `:u64` (unsigned)
+- floating-point numbers: `:f32`, `:f64`
+- platform-dependent ones: `:cint`, `:cuint`, `:clong`, `:culong`, `:csize`
+
+These are mainly meant for talking to native (C) code - that is: for describing the parameters and return values of <code><a href="../library/native/foreign">foreign</a></code> functions:
+
+```arturo
+power: foreign 'pow [x :f64 y :f64] :f64
+
+print power 2 10        ; 1024.0
+```
+
+There are no native values as such: they are normal Arturo numbers - the native types just say what kind of number fits. So you may also use them for checking whether some number fits, or in function signatures:
+
+```arturo
+print is? :u8 200       ; true
+print is? :u8 300       ; false
+
+f: function [n :u8][ n * 2 ]
+```
+
+<h3 id="custom-types">Custom types</h3>
+
+Apart from the built-in types, we can also define our own: think "classes" in other languages. For that, we have <code><a href="../library/types/define">define</a></code>.
+
+The simplest custom type is just a list of fields:
+
+```arturo
+define :point [x y]
+
+p: to :point [1 2]
+print p             ; [x:1 y:2]
+print p\x           ; 1
+```
+
+But a type may also have a constructor (`init`) and methods - that is: functions that have access to the object itself, through `this` (or just `\`):
+
+```arturo
+define :person [
+    init: constructor [name age]    ; sets this\name & this\age
+
+    greet: method [][
+        print ["Hi, I'm" \name]
+    ]
+]
+
+john: to :person ["John" 38]!
+john\greet          ; Hi, I'm John
+print john\age      ; 38
+```
+
+> [!TIP] Notice the `!` after <code><a href="../library/types/to">to</a></code>: we need it, whenever we're going to use our object's methods (see: [Exclamation-mark operator](#exclamation-mark-operator)).
+
+Types may also inherit from other types, using `is`:
+
+```arturo
+define :employee is :person [
+    work: method [][
+        print [\name "is working"]
+    ]
+]
+
+jane: to :employee ["Jane" 30]!
+jane\greet          ; Hi, I'm Jane
+jane\work           ; Jane is working
+
+print is? :person jane      ; true
+```
+
+Last but not least, custom types can define *magic methods*: e.g. how they are printed, compared or added together. (For the complete list, see: [:method](#method)).
 
 <h2 id="important-concepts">Important concepts</h2>
 
@@ -1135,7 +1378,7 @@ Let's see:
 - Then, we execute the function <code><a href="../library/arithmetic/add">add</a></code>: it pops two values from the stack, adds them up, and pushes the result (`3`) back onto the stack
 - Finally, we execute the function <code><a href="../library/io/print">print</a></code>: it pops the top value from the stack (`3`) and prints it.
 
-Then, execution would move on and... `print "Done."`
+Then, execution would move on and... `print "Done"`
 
 What you have to understand here is that evaluation within an expression will *always* be done from right to left, irrespective of what you might know from other languages or math operator precedence. In Arturo, you have to learn <u>no precedence rules</u> at all. You'll just have to remember to always calculate from right to left.
 
@@ -1322,16 +1565,16 @@ sort 'a         ; yep, now a *has* been sorted in-place!
 And this is *very powerful*: in Arturo, most of the built-in functions in the library come with this feature included. Practically, whenever you see a function taking a literal first parameter, that means you can use it for in-place modifying a variable (yes, even <code><a href="../library/arithmetic/add">add</a></code> works like that!).
 
 > ⚠️ **Word of caution:**
-> Values in Arturo are always passed by reference - unless they are constant/readonly values. So if you want to assign one variable to another and then modify one of them in-place, make sure you use <code><a href="../library/core/new">new</a></code>; otherwise, both values will change!
+> Values like blocks, dictionaries or strings are passed by reference. So if you want to assign one variable to another and then modify one of them in-place, make sure you use <code><a href="../library/core/new">new</a></code>; otherwise, both values will change!
 >
 > ```arturo
-> a: 1
+> a: [1 2]
 > b: a
-> inc 'a    ; both a and b are now 2
+> 'a ++ 3       ; both a and b are now [1 2 3]
 >
-> c: 1      
-> d: new c  ; we copy the value of c into d
-> inc 'c    ; now c is 2 and d is 1, as expected
+> c: [1 2]
+> d: new c      ; we copy the value of c into d
+> 'c ++ 3       ; now c is [1 2 3] and d is [1 2], as expected
 > ```
 
 <h2 id="syntactic-sugar">Syntactic sugar</h2>

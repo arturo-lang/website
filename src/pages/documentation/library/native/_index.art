@@ -3,7 +3,7 @@ overview: ---
 
 The Native module lets Arturo call functions from native (C) libraries directly: no glue code, no compiling anything. We just describe the function once - its name, its parameters and what it returns - and from then on it's a normal Arturo function: every argument is checked and converted according to the description, and the result is converted back into an Arturo value.
 
-> [!NOTE] Native functions are available in every build of Arturo, except for the web one.
+> [!NOTE] Native functions are available in every build of Arturo, except for the Web & musl (fully static) ones.
 
 ### Key Concepts
 

@@ -12,6 +12,9 @@ Getting started with Arturo is simple: download a binary and start coding. No co
 - [Build variants](#build-variants)
    * [Standard builds](#standard-builds)
    * [Builds with UI](#builds-with-ui)
+   * [Legacy builds](#legacy-builds)
+   * [musl builds](#musl-builds)
+   * [Web build](#web-build)
 - [Alternative methods](#alternative-methods)
    * [Homebrew](#homebrew)
    * [Docker](#docker)
@@ -97,7 +100,25 @@ Or, with PowerShell:
 & ([scriptblock]::Create((irm https://get.arturo-lang.io%BRANCH%/ps))) --ui
 ```
 
-> [!TIP] Not sure which one you're running? `sys\features` tells you: `[ui]` for builds with UI, an empty block for the rest
+<h4 id="legacy-builds">Legacy builds</h4>
+
+Standard Linux builds need glibc 2.38 or newer (e.g. Ubuntu 24.04+, Debian 13+). For older distros, there are *legacy* builds: the very same Arturo - with or without UI - built against an older glibc (and WebKitGTK 4.0, for the UI ones).
+
+> [!NOTE] There's nothing to choose here: the one-line installer picks the legacy build automatically when your system needs it.
+
+<h4 id="musl-builds">musl builds</h4>
+
+For musl-based Linux distros (e.g. Alpine), there are fully static builds: no dependencies at all, not even on the C library. They come without UI - and without [native functions](../library/native) (FFI), since there's no dynamic loading in fully static binaries.
+
+> [!NOTE] Again, the one-line installer picks it automatically on musl-based systems.
+
+Legacy & musl builds aren't listed on the downloads above: you'll find them, along with everything else, on the [releases page](https://github.com/arturo-lang/arturo/releases).
+
+<h4 id="web-build">Web build</h4>
+
+Arturo also runs in the browser, compiled to JavaScript: that's what powers our [online playground](../../playground). Most of the language is there; what's not is whatever a browser can't do - e.g. files, sockets, running processes or native functions.
+
+> [!TIP] Not sure which one you're running? `sys\features` tells you: `[ui ffi]` for builds with UI, `[ffi]` for standard (& legacy) ones, and `[]` for musl & Web builds
 
 <h3 id="alternative-methods">Alternative methods</h3>
 <h4 id="homebrew">Homebrew</h4>
