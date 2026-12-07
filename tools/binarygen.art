@@ -41,8 +41,11 @@ loop sort list "files" 'filename [
             
             ; Parse artifact name: arturo-VERSION-OS-ARCH[-ui][-legacy|-musl]
             ; (or, for older releases: arturo-VERSION-OS-ARCH[-mini|-noui][-legacy])
-            allParts: split.by: "-" artifactName
-            parts: drop.times: 2 allParts
+            ; (the version may have a suffix too, e.g. 0.11.0-rc1)
+            versionPrefix: ~"arturo-|arg\0|-"
+            parts: switch prefix? artifactName versionPrefix
+                -> split.by: "-" drop.times: size versionPrefix artifactName
+                -> drop.times: 2 split.by: "-" artifactName
             
             os: translate first parts platforms
             
