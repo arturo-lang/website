@@ -48,6 +48,7 @@ This single page provides the definitive reference: everything you need to know 
        - [:database](#database)
        - [:socket](#socket)
        - [:task](#task)
+       - [:event](#event)
        - [:binary](#binary)
        - [:bytecode](#bytecode)
        - [:error](#error)
@@ -1096,6 +1097,22 @@ print wait t            ; 5
 ```
 
 For more, have a look into the <a href="../library/tasks">Tasks</a> library module.
+
+<h4 id="event">:event</h4>
+
+Events are named signals that different parts of a program can react to. We create one using <code><a href="../library/events/event">event</a></code>, register handlers for it with <code><a href="../library/events/on">on</a></code> and fire it with <code><a href="../library/events/emit">emit</a></code>:
+
+```arturo
+dataReady: event 'dataReady
+
+on.with:'payload dataReady [
+    print ["got:" payload]
+]
+
+emit.with: 42 dataReady     ; got: 42
+```
+
+For more, have a look into the <a href="../library/events">Events</a> library module.
 
 <h4 id="binary">:binary</h4>
 
