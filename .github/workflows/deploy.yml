@@ -10,6 +10,11 @@ on:
                 required: false
                 type: boolean
                 default: false
+            release:
+                description: 'Release tag to deploy (e.g. v0.11.0-rc1) - default: the latest release'
+                required: false
+                type: string
+                default: ''
 
     workflow_dispatch: *workflow_config
  
@@ -66,23 +71,27 @@ jobs:
                     echo "📦 Downloading nightly release..."
                 fi
                 
-                # Get latest release
-                LATEST_RELEASE=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-                  "https://api.github.com/repos/${REPO}/releases/latest" | \
-                  jq -r '.tag_name')
+                # Get the given release - or the latest one
+                # (which is never a pre-release)
+                if [ -n "${{ inputs.release }}" ]; then
+                    RELEASE_URL="https://api.github.com/repos/${REPO}/releases/tags/${{ inputs.release }}"
+                else
+                    RELEASE_URL="https://api.github.com/repos/${REPO}/releases/latest"
+                fi
+
+                RELEASE_JSON=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "$RELEASE_URL")
+                RELEASE_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
                 
-                if [ -z "$LATEST_RELEASE" ] || [ "$LATEST_RELEASE" = "null" ]; then
-                    echo "❌ ERROR: Could not find latest release in $REPO"
+                if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
+                    echo "❌ ERROR: Could not find release ${{ inputs.release || 'latest' }} in $REPO"
                     exit 1
                 fi
                 
-                echo "✅ Latest release: $LATEST_RELEASE"
-                echo "release_tag=$LATEST_RELEASE" >> $GITHUB_OUTPUT
+                echo "✅ Release: $RELEASE_TAG"
+                echo "release_tag=$RELEASE_TAG" >> $GITHUB_OUTPUT
                 
                 # Download all assets from the release
-                ASSETS=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-                  "https://api.github.com/repos/${REPO}/releases/latest" | \
-                  jq -r '.assets[].browser_download_url')
+                ASSETS=$(echo "$RELEASE_JSON" | jq -r '.assets[].browser_download_url')
                 
                 echo "Downloading release assets..."
                 for asset_url in $ASSETS; do
@@ -99,8 +108,13 @@ jobs:
                     exit 1
                 fi
                 
-                # Extract version part: arturo-VERSION-os-arch.zip -> VERSION
-                VERSION=$(basename "$FIRST_ZIP" .zip | cut -d- -f2)
+                # Stable releases: the version is the tag (it may have a suffix
+                # too, e.g. v0.11.0-rc1); nightlies: arturo-VERSION-os-arch.zip -> VERSION
+                if [ "${{ inputs.channel }}" = "stable" ]; then
+                    VERSION="${RELEASE_TAG#v}"
+                else
+                    VERSION=$(basename "$FIRST_ZIP" .zip | cut -d- -f2)
+                fi
                 echo "version_tag=$VERSION" >> $GITHUB_OUTPUT
                 echo "Detected version: $VERSION"
               shell: bash
