@@ -1008,7 +1008,7 @@ Binary values are used to represent *binary* data, that is: an array of bytes. Y
 ```arturo
 print to :binary "Hello world!"
 
-; would print 4865 6C6C 6F20 776F 726C 6421
+; would print 48 65 6C 6C 6F 20 77 6F 72 6C 64 21
 ```
 
 <h4 id="bytecode">:bytecode</h4>
