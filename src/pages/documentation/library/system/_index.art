@@ -28,7 +28,7 @@ print ["Features:" sys\features]
 ; CPU Cores: 8 
 ; Endianness: little
 ; Hostname: drkameleons-MBP.home 
-; Features: [ui]                 ; (or [], for builds without UI)
+; Features: [ui ffi]             ; (or [ffi] without UI, [] for musl & Web builds)
 
 ; get process information
 proc: process
