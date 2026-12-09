@@ -98,3 +98,23 @@ query.id.with: ["Carol" 28] db {!sql
     INSERT INTO users (name, age) VALUES (?,?)
 }
 ```
+
+#### Getting Just What You Need
+
+```arturo
+; a single row (or null)
+print query.first.with: [1] db "SELECT * FROM users WHERE id = ?"
+; 1 John 25
+
+; a single value (or null)
+print query.value db "SELECT count(*) FROM users"
+; 4
+
+; rows as dictionaries
+loop query.dict db "SELECT name, age FROM users" 'user ->
+    print [user\name user\age]
+
+; how many rows were affected
+print query.changes.with: [30] db "DELETE FROM users WHERE age < ?"
+; 2
+```
