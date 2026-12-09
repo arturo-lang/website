@@ -12,14 +12,14 @@ The Databases module offers straightforward database operations with built-in SQ
 
 ### Basic Usage
 
-#### Opening & Closing Connections
+#### Connecting & Disconnecting
 
 ```arturo
 ; create/open database
-db: open.sqlite "mydata.db"
+db: connect.sqlite "mydata.db"
 
 ; when done
-close db
+disconnect db
 ```
 
 #### Simple Queries
