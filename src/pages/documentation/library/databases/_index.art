@@ -65,14 +65,14 @@ loop results 'user ->
 #### Transaction Handling
 
 ```arturo
-; do multiple operations
-query db [
-    "INSERT INTO users (name, age) VALUES ('Bob', 35)"
-    "UPDATE users SET age = 31 WHERE name = 'Alice'"
+; either both of them are saved, or none of them
+transaction db [
+    query db "INSERT INTO users (name, age) VALUES ('Bob', 35)"
+    query db "UPDATE users SET age = 31 WHERE name = 'Alice'"
 ]
 ```
 
-> [!NOTE] This method of performing multiple operations is the equivalent of using `BEGIN TRANSACTION` blocks in SQL, although in much more... practical and Arturo-friendly way! ;-)
+> [!NOTE] This is the equivalent of a `BEGIN TRANSACTION` ... `COMMIT` block in SQL, although in much more... practical and Arturo-friendly way! If anything inside it fails, nothing is saved. ;-)
 
 #### Getting Last Insert ID
 
