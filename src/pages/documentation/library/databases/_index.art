@@ -48,14 +48,18 @@ print users   ; [1 John 25]
 ; safer way to insert data with parameters
 age: 30
 name: "Alice"
-query.with: @[name age] db "INSERT INTO users (name, age) VALUES (?,?)" 
+query.with: @[name age] db "INSERT INTO users (name, age) VALUES (?,?)"
 
 ; parametrized select
 minAge: 25
 results: query.with: @[minAge] db "SELECT * FROM users WHERE age > ?"
 loop results 'user ->
-    print ["User:" user\1 "Age:" user\2]    
+    print ["User:" user\1 "Age:" user\2]
 ; User: Alice Age: 30
+
+; or with named parameters
+print query.value.with: #[name: "John"] db "SELECT age FROM users WHERE name = :name"
+; 25
 ```
 
 > [!IMPORTANT] Always use parametrized queries when dealing with user input to prevent SQL injection attacks.
