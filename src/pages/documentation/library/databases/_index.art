@@ -74,6 +74,18 @@ transaction db [
 
 > [!NOTE] This is the equivalent of a `BEGIN TRANSACTION` ... `COMMIT` block in SQL, although in much more... practical and Arturo-friendly way! If anything inside it fails, nothing is saved. ;-)
 
+#### Creating a Whole Schema
+
+```arturo
+; many statements at once (no parameters here)
+query.script db {!sql
+    CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, user INTEGER, title TEXT);
+    CREATE INDEX IF NOT EXISTS posts_user ON posts (user);
+}
+```
+
+> [!NOTE] Apart from `.script`, `query` executes a single statement at a time.
+
 #### Getting Last Insert ID
 
 ```arturo
