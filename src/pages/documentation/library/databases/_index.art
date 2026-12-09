@@ -1,14 +1,15 @@
 description: « Functions for creating and query databases
 overview: ---
 
-The Databases module offers straightforward database operations with built-in SQLite support. It provides a simple yet powerful interface for managing databases directly from your Arturo code.
+The Databases module offers straightforward database operations with built-in SQLite support - and PostgreSQL, too. It provides a simple yet powerful interface for managing databases directly from your Arturo code.
 
 ### Key Concepts
 
-- Native SQLite support
+- Native SQLite support (& PostgreSQL)
 - Simple database connection management
 - Parametrized queries
-- Query results as blocks of rows
+- Query results as blocks of rows - with their actual types
+- Transactions
 
 ### Basic Usage
 
@@ -16,7 +17,7 @@ The Databases module offers straightforward database operations with built-in SQ
 
 ```arturo
 ; create/open database
-db: connect.sqlite "mydata.db"
+db: connect "mydata.db"
 
 ; when done
 disconnect db
@@ -27,8 +28,8 @@ disconnect db
 ```arturo
 query db {!sql
     CREATE TABLE users (
-        id INTEGER PRIMARY KEY, 
-        name TEXT, 
+        id INTEGER PRIMARY KEY,
+        name TEXT,
         age INTEGER
     )
 }
@@ -94,7 +95,7 @@ query.script db {!sql
 
 ```arturo
 ; insert and get the ID
-query.id.with: ["Carol" 28] db {!sql 
+query.id.with: ["Carol" 28] db {!sql
     INSERT INTO users (name, age) VALUES (?,?)
 }
 ```
@@ -117,4 +118,15 @@ loop query.dict db "SELECT name, age FROM users" 'user ->
 ; how many rows were affected
 print query.changes.with: [30] db "DELETE FROM users WHERE age < ?"
 ; 2
+```
+
+#### PostgreSQL
+
+```arturo
+; connect to a PostgreSQL server
+; (needs libpq: PostgreSQL's client library)
+db: connect.postgres "postgres://user:password@localhost/shop"
+
+; ...and everything else works exactly the same way!
+print query.value db "SELECT version()"
 ```
