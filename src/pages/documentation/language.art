@@ -1069,7 +1069,7 @@ print now\year
 
 <h4 id="database">:database</h4>
 
-Database values cannot be constructed literally. However, using the function <code><a href="../library/databases/open">open</a></code>, you can create a database value and then use it to query the database in question and much more.
+Database values cannot be constructed literally. However, using the function <code><a href="../library/databases/connect">connect</a></code>, you can create a database value and then use it to query the database in question and much more.
 
 ```arturo
 db: open.sqlite "my.db"
