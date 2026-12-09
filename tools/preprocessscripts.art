@@ -6,6 +6,10 @@ loop symbols [k,v][
                          -> 'keywordRest ++ to :string k
 ]
 
+; `eval` only exists inside a `webview`
+; (so it's not among the symbols here)
+'keywordRest ++ "eval"
+
 keywordPredicates: sort keywordPredicates
 keywordRest: sort keywordRest -- ["keywordPredicates" "keywordRest"]
 
