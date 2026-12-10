@@ -1,7 +1,7 @@
 description: « Channels, sockets & cooperative message passing
 overview: ---
 
-The Streams module is Arturo's home for message passing - both between concurrent tasks (via `:channel`) and across the network (via sockets). It exposes a small, uniform vocabulary: you `send` a value at a destination, `receive` one from a source, and `unplug` when you're done. Those same three verbs work polymorphically over channels and sockets alike.
+The Messaging module is Arturo's home for message passing - both between concurrent tasks (via `:channel`) and across the network (via sockets). It exposes a small, uniform vocabulary: you `send` a value at a destination, `receive` one from a source, and `unplug` when you're done. Those same three verbs work polymorphically over channels and sockets alike.
 
 ### Key Concepts
 
@@ -10,9 +10,9 @@ The Streams module is Arturo's home for message passing - both between concurren
 - Channels have three buffering modes: unbuffered, bounded, unbounded
 - Operations are **cooperative**: a `send`/`receive` parks the fiber, it never blocks the whole VM
 - Channels can cross the `do.async.isolated` process boundary, full-duplex
-- Sockets give you TCP/UDP network streams with the same verbs
+- Sockets give you TCP/UDP network connections with the same verbs
 
-> [!NOTE] Inside a non-main fiber, `send` / `receive` / `accept` / `connect` yield *cooperatively* - so a parked operation lets sibling tasks run instead of stalling everything. On the main fiber they behave synchronously, as you'd expect.
+> [!NOTE] Inside a non-main fiber, `send` / `receive` / `accept` / `plug` yield *cooperatively* - so a parked operation lets sibling tasks run instead of stalling everything. On the main fiber they behave synchronously, as you'd expect.
 
 ### Basic Usage
 
@@ -102,7 +102,7 @@ print sort map 1..6 'k -> receive Results   ; [10 20 30 40 50 60]
 
 > [!WARNING] Payloads crossing a process boundary must be round-trippable values (integers, strings, blocks, dictionaries, logicals, null). Functions, methods and objects with magic methods don't currently marshal across processes.
 
-#### Network Streams
+#### Over the Network
 
 The same `send` / `receive` / `unplug` verbs drive **sockets** - the module handles TCP (default) and UDP, server- and client-side:
 
@@ -119,7 +119,7 @@ unplug client                       ; free the socket when done
 
 ```arturo
 ; --- client ---
-client: connect.to:"localhost" 8000
+client: plug.to:"localhost" 8000
 send client "hello server!"
 print receive client
 unplug client

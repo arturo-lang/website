@@ -1,25 +1,26 @@
 description: « Functions for creating and query databases
 overview: ---
 
-The Databases module offers straightforward database operations with built-in SQLite support. It provides a simple yet powerful interface for managing databases directly from your Arturo code.
+The Databases module offers straightforward database operations with built-in SQLite support - and PostgreSQL, too. It provides a simple yet powerful interface for managing databases directly from your Arturo code.
 
 ### Key Concepts
 
-- Native SQLite support
+- Native SQLite support (& PostgreSQL)
 - Simple database connection management
 - Parametrized queries
-- Query results as blocks of rows
+- Query results as blocks of rows - with their actual types
+- Transactions
 
 ### Basic Usage
 
-#### Opening & Closing Connections
+#### Connecting & Disconnecting
 
 ```arturo
 ; create/open database
-db: open.sqlite "mydata.db"
+db: connect "mydata.db"
 
 ; when done
-close db
+disconnect db
 ```
 
 #### Simple Queries
@@ -27,8 +28,8 @@ close db
 ```arturo
 query db {!sql
     CREATE TABLE users (
-        id INTEGER PRIMARY KEY, 
-        name TEXT, 
+        id INTEGER PRIMARY KEY,
+        name TEXT,
         age INTEGER
     )
 }
@@ -48,14 +49,18 @@ print users   ; [1 John 25]
 ; safer way to insert data with parameters
 age: 30
 name: "Alice"
-query.with: @[name age] db "INSERT INTO users (name, age) VALUES (?,?)" 
+query.with: @[name age] db "INSERT INTO users (name, age) VALUES (?,?)"
 
 ; parametrized select
 minAge: 25
 results: query.with: @[minAge] db "SELECT * FROM users WHERE age > ?"
 loop results 'user ->
-    print ["User:" user\1 "Age:" user\2]    
+    print ["User:" user\1 "Age:" user\2]
 ; User: Alice Age: 30
+
+; or with named parameters
+print query.value.with: #[name: "John"] db "SELECT age FROM users WHERE name = :name"
+; 25
 ```
 
 > [!IMPORTANT] Always use parametrized queries when dealing with user input to prevent SQL injection attacks.
@@ -65,20 +70,63 @@ loop results 'user ->
 #### Transaction Handling
 
 ```arturo
-; do multiple operations
-query db [
-    "INSERT INTO users (name, age) VALUES ('Bob', 35)"
-    "UPDATE users SET age = 31 WHERE name = 'Alice'"
+; either both of them are saved, or none of them
+transaction db [
+    query db "INSERT INTO users (name, age) VALUES ('Bob', 35)"
+    query db "UPDATE users SET age = 31 WHERE name = 'Alice'"
 ]
 ```
 
-> [!NOTE] This method of performing multiple operations is the equivalent of using `BEGIN TRANSACTION` blocks in SQL, although in much more... practical and Arturo-friendly way! ;-)
+> [!NOTE] This is the equivalent of a `BEGIN TRANSACTION` ... `COMMIT` block in SQL, although in much more... practical and Arturo-friendly way! If anything inside it fails, nothing is saved. ;-)
+
+#### Creating a Whole Schema
+
+```arturo
+; many statements at once (no parameters here)
+query.script db {!sql
+    CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, user INTEGER, title TEXT);
+    CREATE INDEX IF NOT EXISTS posts_user ON posts (user);
+}
+```
+
+> [!NOTE] Apart from `.script`, `query` executes a single statement at a time.
 
 #### Getting Last Insert ID
 
 ```arturo
 ; insert and get the ID
-query.id.with: ["Carol" 28] db {!sql 
+query.id.with: ["Carol" 28] db {!sql
     INSERT INTO users (name, age) VALUES (?,?)
 }
+```
+
+#### Getting Just What You Need
+
+```arturo
+; a single row (or null)
+print query.first.with: [1] db "SELECT * FROM users WHERE id = ?"
+; 1 John 25
+
+; a single value (or null)
+print query.value db "SELECT count(*) FROM users"
+; 4
+
+; rows as dictionaries
+loop query.dict db "SELECT name, age FROM users" 'user ->
+    print [user\name user\age]
+
+; how many rows were affected
+print query.changes.with: [30] db "DELETE FROM users WHERE age < ?"
+; 2
+```
+
+#### PostgreSQL
+
+```arturo
+; connect to a PostgreSQL server
+; (needs libpq: PostgreSQL's client library)
+db: connect.postgres "postgres://user:password@localhost/shop"
+
+; ...and everything else works exactly the same way!
+print query.value db "SELECT version()"
 ```

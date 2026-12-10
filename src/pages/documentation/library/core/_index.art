@@ -182,7 +182,7 @@ print wait t                    ; 42
 print do.isolated [40 + 2]      ; 42
 ```
 
-> [!TIP] `do.async` is the entry point to Arturo's cooperative concurrency. See the [Tasks](/documentation/library/tasks) module for awaiting, composing and cancelling tasks, and [Streams](/documentation/library/streams) for passing messages between them.
+> [!TIP] `do.async` is the entry point to Arturo's cooperative concurrency. See the [Tasks](/documentation/library/tasks) module for awaiting, composing and cancelling tasks, and [Messaging](/documentation/library/messaging) for passing messages between them.
 
 #### Native Code
 

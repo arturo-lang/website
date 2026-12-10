@@ -1069,7 +1069,7 @@ print now\year
 
 <h4 id="database">:database</h4>
 
-Database values cannot be constructed literally. However, using the function <code><a href="../library/databases/open">open</a></code>, you can create a database value and then use it to query the database in question and much more.
+Database values cannot be constructed literally. However, using the function <code><a href="../library/databases/connect">connect</a></code>, you can create a database value and then use it to query the database in question and much more.
 
 ```arturo
 db: open.sqlite "my.db"
@@ -1083,9 +1083,9 @@ print type db   ; would print: :database
 
 Another not-literally constructible (but still powerful) value type is the Socket.
 
-To use Socket values properly, just have a look into the Streams library module.
+To use Socket values properly, just have a look into the Messaging library module.
 
-If you want to create one, just have a look at the quick example below, using <code><a href="../library/streams/listen">listen</a></code>:
+If you want to create one, just have a look at the quick example below, using <code><a href="../library/messaging/listen">listen</a></code>:
 
 ```arturo
 ; start a server listening on port 18966
@@ -1122,7 +1122,7 @@ For more, have a look into the <a href="../library/events">Events</a> library mo
 
 <h4 id="channel">:channel</h4>
 
-Channels are a way for concurrent pieces of code (e.g. tasks) to safely pass values to one another. We create one using <code><a href="../library/streams/channel">channel</a></code>, and then <code><a href="../library/streams/send">send</a></code> values through it - or <code><a href="../library/streams/receive">receive</a></code> them:
+Channels are a way for concurrent pieces of code (e.g. tasks) to safely pass values to one another. We create one using <code><a href="../library/messaging/channel">channel</a></code>, and then <code><a href="../library/messaging/send">send</a></code> values through it - or <code><a href="../library/messaging/receive">receive</a></code> them:
 
 ```arturo
 jobs: channel.bounded: 10 'jobs     ; up to 10 values at a time
@@ -1131,7 +1131,7 @@ send jobs 42
 print receive jobs                  ; 42
 ```
 
-For more, have a look into the <a href="../library/streams">Streams</a> library module.
+For more, have a look into the <a href="../library/messaging">Messaging</a> library module.
 
 <h4 id="binary">:binary</h4>
 
