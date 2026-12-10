@@ -198,7 +198,7 @@ print geometry\square 5                 ; 25
 ; `area` isn't available out here
 ```
 
-And for native (C) libraries, there's `import.library` - see: [Native Code](#native-code).
+And for native (C) libraries, there's `import.library` - see the [Native](/documentation/library/native) module.
 
 #### Keeping Things Local
 
