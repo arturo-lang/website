@@ -1072,7 +1072,7 @@ print now\year
 Database values cannot be constructed literally. However, using the function <code><a href="../library/databases/connect">connect</a></code>, you can create a database value and then use it to query the database in question and much more.
 
 ```arturo
-db: open.sqlite "my.db"
+db: connect "my.db"
 
 print query db "SELECT * FROM users"
 

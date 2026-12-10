@@ -198,6 +198,14 @@ nums\42             ; => 42
 
 > [!NOTE] Ranges are lazy - they don't generate all values until needed, making them very memory-efficient for large sequences.
 
+#### Compressing Data
+
+```arturo
+data: compress "Hello Hello Hello Hello"    ; a :binary (zlib)
+
+print to :string decompress data            ; Hello Hello Hello Hello
+```
+
 #### Advanced Examples
 
 ##### Working with Nested Data

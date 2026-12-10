@@ -1,15 +1,15 @@
-description: « Cryptography- or encoding-related functions
+description: « Cryptography-related functions
 overview: ---
 
-The Crypto module provides basic cryptographic functions and encoding utilities. It includes support for hashing, CRC calculation, and various encoding/decoding operations.
+The Crypto module provides the basic cryptographic functions: hashing, encryption and CRC calculation.
 
 ### Key Concepts
 
-- Hash calculation (MD5, SHA1)
+- Hash calculation (MD5, SHA-1, SHA-256, SHA-512)
+- Encryption & decryption (AES-256-GCM)
 - CRC32 polynomial calculation
-- Base64 encoding/decoding
-- URL encoding/decoding
-- Character encoding conversion
+
+> [!TIP] Looking for `encode` and `decode` (Base64, URLs, character encodings)? They're in the [Strings](/documentation/library/strings) module.
 
 ### Basic Usage
 
@@ -19,101 +19,61 @@ The Crypto module provides basic cryptographic functions and encoding utilities.
 ; calculate MD5 digest (default)
 print digest "hello world"          ; 5eb63bbbe01eeed093cb22bb8f5acdc3
 
-; using SHA1
+; using SHA-1
 print digest.sha "hello world"      ; 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
 
+; using SHA-256 (or SHA-512, with `.sha512`)
+print digest.sha256 "hello world"
+; b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
+
 ; CRC32 calculation
-print crc "hello world"             ; 0d4a1185
+print crc "hello world"             ; 0D4A1185
 ```
 
-> [!IMPORTANT] The Crypto module provides basic cryptographic functions. For serious cryptographic needs, consider using specialized libraries.
+> [!IMPORTANT] MD5 and SHA-1 are fine for checksums, but they're both broken: for anything that has to do with security, go for `.sha256` or `.sha512`.
 
-#### Base64 Encoding/Decoding
+#### Encryption
+
+With `encrypt`, we can lock a string - or a `:binary` - with a password. And with `decrypt` - and the same password - we get it back:
 
 ```arturo
-; encoding
-encoded: encode "Hello World!"      ; SGVsbG8gV29ybGQh
-print encoded
+secret: encrypt "attack at dawn" "my password"
+; (a :binary, different every time)
 
-; decoding
-decoded: decode encoded             ; Hello World!
-print decoded
+print to :string decrypt secret "my password"
+; attack at dawn
 ```
 
-#### URL Encoding/Decoding
+If the password is wrong - or if somebody has changed even a single byte - `decrypt` throws an error.
 
-```arturo
-; encode URL
-url: "https://example.com/path with spaces?q=test+1"
-encoded: encode.url url
-print encoded       
-; https%3A%2F%2Fexample.com%2Fpath%20with%20spaces%3Fq%3Dtest%2B1
-
-; decode URL
-decoded: decode.url encoded
-print decoded       
-; https://example.com/path with spaces?q=test+1
-
-; encode only spaces
-spaceEncoded: encode.url.spaces "hello world"  
-; hello%20world
-
-; encode everything including slashes
-fullEncoded: encode.url.slashes "/path/to/resource"
-; %2Fpath%2Fto%2Fresource
-```
-
-#### Character Encoding Conversion
-
-```arturo
-; convert between character encodings
-text: "Hello världen"           ; text with non-ASCII characters
-converted: encode .from:"UTF-8" .to: "ISO-8859-1" text
-```
+Instead of a password, we may also use a key of our own: a `:binary` of exactly 32 bytes.
 
 ### Common Patterns
 
-#### Password Hashing
+#### Verifying a File
 
 ```arturo
-hashPassword: function [password][
-    ; combine password with... salt and hash
-    salt: "somesalt"
-    combined: join @[password salt]
-    digest.sha combined
+; has the file arrived intact?
+verify: function [file expected][
+    expected = digest.sha256 read file
 ]
 
-; usage
-password: "mypassword123"
-hashed: hashPassword password
-
-print ["Hashed password:" hashed]
-; Hashed password: 81ea5410f1cb78c81cbb6dbd678782f80f9150f5 
+write "some content" "data.txt"
+print verify "data.txt" "290f493c44f5d63d06b374d0a5abd292fae38b92cab2fae5efefe1b0e9347f56"
+; true
 ```
 
-#### Safe URL Building
+#### Generating Tokens
 
 ```arturo
-buildUrl: function [baseUrl parameters][
-    query: map parameters [key value][
-        key ++ "=" ++ encode.url value
-    ]
-    
-    join.with:"?" @[
-        baseUrl
-        join.with:"&" query
-    ]
+; `random` is predictable - `random.secure` is not
+token: function [length][
+    chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    join map 1..length 'x -> chars\[random.secure 0 61]
 ]
 
-; usage
-url: buildUrl "https://api.example.com/search" #[
-    "q": "search term"
-    "lang": "en-US"
-    "page": "1"
-]
-
-print url
-; https://api.example.com/search?q=search%20term&lang=en-US&page=1
+print token 24
+; e.g. Vt0mYqZ3x9RkA7bLwPc2HdQf
 ```
 
-> [!TIP] When working with URLs, always encode user inputs to prevent injection attacks and ensure proper URL formatting.
+> [!WARNING] A plain digest - no matter which one - is not a safe way to store passwords: it's way too fast to guess. Use a function made specifically for that (e.g. bcrypt, scrypt or Argon2).

@@ -88,6 +88,23 @@ odds: select numbers => odd?
 print odds          ; 1 3 5 7 9
 ```
 
+#### Keeping Things Local
+
+Whatever we set inside the block is still there after the loop. With `.scoped`, nothing gets out - and every item starts from scratch:
+
+```arturo
+total: 0
+loop.scoped 1..3 'x [
+    total: total + x
+    print total
+]
+; 1
+; 2
+; 3
+
+print total         ; 0
+```
+
 ### Common Patterns
 
 #### Testing Collections

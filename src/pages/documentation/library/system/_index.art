@@ -121,7 +121,7 @@ pause 1000
 processManager\stop task
 ```
 
-> [!NOTE] `terminate` (and `terminate.code:`) still work for a raw integer PID - handy for processes you didn't spawn via `execute.async`. For tasks, prefer `cancel`.
+> [!NOTE] `terminate` still works for a raw integer PID - handy for processes you didn't spawn via `execute.async`. For tasks, prefer `cancel`.
 
 #### Configuration Management
 

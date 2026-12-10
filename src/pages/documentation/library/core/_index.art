@@ -9,6 +9,7 @@ The Core module provides the fundamental building blocks of Arturo: functions fo
 - Control flow and conditionals
 - Function and method definitions
 - Scope management and modules
+- Importing code & packages
 - Basic constants (null, any)
 
 ### Basic Usage
@@ -128,6 +129,91 @@ print math\calculate 10 ; 100
 ```
 
 > [!NOTE] Module methods don't see the variables of whoever calls them: only their own, the module's and the global ones. (Blocks passed to them, though, are still the caller's code: they see the caller's variables.)
+
+By default, only what's marked as `.public` gets exported - and nothing that's already there is ever overwritten: `export` would throw an error instead. All of this can be changed, though:
+
+```arturo
+shapes: module [
+    size: method.public [x][ ~"shape of size |x|" ]
+]
+
+; `size` is also a built-in: let's give ours another name
+export.as: #[shapeSize: 'size] shapes!
+print shapeSize 3       ; shape of size 3
+print size [1 2 3]      ; 3
+
+; ...or - if that's really what we want - overwrite it
+export.force shapes!
+print size 3            ; shape of size 3
+```
+
+> [!TIP] To export everything - even what's not `.public` - there's also `export.all`.
+
+#### Importing
+
+With `import` we can use code that lives somewhere else: a package, a file, or a folder.
+
+```arturo
+import 'grafito!                        ; a package (installed, if needed)
+import.version:0.2.12 'grafito!         ; ...or a specific version of it
+
+import "shapes.art"!                    ; a local file
+import "shapes"!                        ; a local folder, structured like a package
+
+import "https://github.com/arturo-lang/dummy-package"!  ; a repository
+```
+
+> [!TIP] The `!` at the end lets us use whatever we've just imported right away, in the very same script.
+
+By default, we get everything the package exports. But we may also pick - or rename - what we need:
+
+```arturo
+; just some of it
+import.only: [area] "shapes.art"!
+print area 3 4                          ; 12
+
+; under a different name
+import.as: #[rectArea: 'area] "shapes.art"!
+print rectArea 3 4                      ; 12
+
+; as a dictionary, without setting anything else
+shapes: import.lean "shapes.art"!
+print shapes\area 3 4                   ; 12
+```
+
+Just like `export`, `import` never overwrites an existing symbol, unless we ask for it, with `.force`.
+
+Inside a module, whatever we import is for the module itself - and nobody else:
+
+```arturo
+geometry: module [
+    import "shapes.art"
+
+    square: method.public [x][
+        \area x x
+    ]
+]!
+
+print geometry\square 5                 ; 25
+; `area` isn't available out here
+```
+
+And for native (C) libraries, there's `import.library` - see the [Native](/documentation/library/native) module.
+
+#### Keeping Things Local
+
+Blocks don't have a scope of their own: whatever we set in there, stays. If that's not what we want, there's `.scoped`:
+
+```arturo
+x: 1
+y: do.scoped [
+    x: 41
+    x + 1
+]
+print [x y]             ; 1 42
+```
+
+> [!TIP] All iterators (`loop`, `map`, `select`, etc) have a `.scoped` attribute too.
 
 ### Common Patterns
 

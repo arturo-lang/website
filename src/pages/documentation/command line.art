@@ -17,7 +17,9 @@ The command line is where your Arturo journey begins: whether you want to experi
    * [Update all packages](#update-all-packages)
 - [Display options](#display-options)
    * [Mute output colors](#mute-colors)
+   * [Hide warnings](#hide-warnings)
    * [Version and help](#version-help)
+   * [Update Arturo](#update-arturo)
 
 ---
 
@@ -185,10 +187,18 @@ arturo --package update
 To disable colored output:
 
 ```bash
-arturo --no-color <script>
+arturo --colorless <script>
 ```
 
 This is useful when redirecting output to files or when working in environments that don't support ANSI colors.
+
+<h4 id="hide-warnings">Hide warnings</h4>
+
+When something looks suspicious - but is not really an error - Arturo will let you know, with a warning. If you'd rather not see any:
+
+```bash
+arturo --rogue <script>
+```
 
 <h4 id="version-help">Version and help</h4>
 
@@ -202,5 +212,13 @@ To show the help screen:
 
 ```bash
 arturo --help
+```
+
+<h4 id="update-arturo">Update Arturo</h4>
+
+To update Arturo itself to its latest version:
+
+```bash
+arturo --update
 ```
 }
