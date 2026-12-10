@@ -86,6 +86,14 @@ r: divide 17 5
 print r                         ; [quot:3 rem:2]
 ```
 
+If the C struct is a packed one - without any padding between its fields, as in many file formats - so can be ours, with `define.packed`:
+
+```arturo
+define.packed :header [magic :u16 size :u32]
+
+print size to.as: :header :binary [1 2]     ; 6 (instead of 8)
+```
+
 Structs can be passed and returned by value, and - when passing them - we may also give a block (`[3 2]`) or a dictionary (`#[quot: 3 rem: 2]`) instead of an object. Fields can be structs too.
 
 Arrays of a fixed size - stored inline, as in `float params[4]` - are written as `[N :T]`:
@@ -194,6 +202,20 @@ print size to :binary buf       ; 32
 ```
 
 The memory is freed automatically, once we don't use it anymore - or right away, with `release`.
+
+But what if it's the library that gives us something - and expects us to free it, when we're done? With `.free`, we just say how - and it will be taken care of too:
+
+```arturo
+import.library "sqlite3"
+
+open: foreign.free: 'sqlite3_close 'sqlite3_open [file :string 'db :pointer] :i32
+
+db: null
+open "test.db" 'db
+; ...
+release db                      ; calls `sqlite3_close`
+; (without it: as soon as nobody uses `db` anymore)
+```
 
 With `to`, we can read any native type from a `:pointer`, or a `:binary`:
 
