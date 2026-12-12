@@ -66,7 +66,7 @@ fetch() {
     
     if [ "$DOWNLOAD_TOOL" = "curl" ]; then
         if [ "$output" = "-" ]; then
-            curl -sf "$url"
+            curl -sfL "$url"
         else
             curl -fsSL "$url" -o "$output"
         fi
