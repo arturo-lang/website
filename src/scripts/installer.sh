@@ -89,7 +89,6 @@ trap cleanup EXIT INT TERM
 show_spinner() {
     local pid=$1
     local message=$2
-    local spin='|/-\'
     local i=0
     
     # Only show spinner if we have a proper terminal
