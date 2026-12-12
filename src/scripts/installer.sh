@@ -18,8 +18,6 @@ INSTALL_DIR="$HOME/.arturo"
 BIN_DIR="$INSTALL_DIR/bin"
 TMP_DIR=""
 
-VERSION_TYPE="%<[channel]>%"
-
 # where the files are: "" (stable), "latest/" or "test/"
 # (and "", if the script hasn't been preprocessed)
 BASE_PATH="%<[basePath]>%"
