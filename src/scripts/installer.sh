@@ -1,4 +1,4 @@
-#!/usr/bin/env nim
+#!/bin/sh
 ######################################################
 # Arturo
 # Programming Language + Bytecode VM compiler
