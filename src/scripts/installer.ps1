@@ -301,7 +301,7 @@ function Install-Arturo {
                     $foundBinary = $true
                 }
             } catch {
-                Write-Error-Custom "Failed to copy $($file.Source)"
+                Write-Error-Custom "Failed to copy $($file.Source) (is Arturo still running?)"
             }
         } elseif ($file.Required) {
             Write-Error-Custom "$($file.Source) not found in archive"
@@ -315,7 +315,7 @@ function Install-Arturo {
             try {
                 Copy-Item -Path $dll.FullName -Destination $BIN_DIR -Force
             } catch {
-                Write-Error-Custom "Failed to copy DLL files"
+                Write-Error-Custom "Failed to copy DLL files (is Arturo still running?)"
             }
         }
     }

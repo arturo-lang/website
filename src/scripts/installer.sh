@@ -424,11 +424,11 @@ install_arturo() {
     fi
     
     if [ -f "$TMP_DIR/arturo.exe" ]; then
-        cp "$TMP_DIR/arturo.exe" "$BIN_DIR/" || error "Failed to copy arturo.exe"
+        cp "$TMP_DIR/arturo.exe" "$BIN_DIR/" || error "Failed to copy arturo.exe (is Arturo still running?)"
     fi
     
     if ls "$TMP_DIR"/*.dll 1> /dev/null 2>&1; then
-        cp "$TMP_DIR"/*.dll "$BIN_DIR/" || error "Failed to copy DLL files"
+        cp "$TMP_DIR"/*.dll "$BIN_DIR/" || error "Failed to copy DLL files (is Arturo still running?)"
     fi
     
     if [ ! -f "$BIN_DIR/arturo" ] && [ ! -f "$BIN_DIR/arturo.exe" ]; then
