@@ -6,8 +6,6 @@
 # @file: installer.ps1
 ######################################################
 
-$ErrorActionPreference = "Stop"
-
 ################################################
 # CONSTANTS
 ################################################
@@ -342,6 +340,10 @@ function Cleanup {
 ################################################
 
 function Main {
+    # (here & not on top: run through `iex`, the script shares the
+    # user's own scope - and it would stay like this for them, too)
+    $ErrorActionPreference = "Stop"
+
     $failed = $false
     try {
         Show-Header
