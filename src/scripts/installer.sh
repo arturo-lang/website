@@ -299,9 +299,6 @@ check_deps() {
             apk info -e gcompat >/dev/null 2>&1 || MISSING_PACKAGES="gcompat"
             INSTALL_CMD="sudo apk add"
             ;;
-        linux:xbps-install)
-            INSTALL_CMD="sudo xbps-install -y"
-            ;;
         freebsd:pkg)
             for p in webkit2-gtk_41 $([ "$OLD_NAMING" = true ] && echo mpfr); do
                 pkg info "$p" >/dev/null 2>&1 || MISSING_PACKAGES="$MISSING_PACKAGES $p"
