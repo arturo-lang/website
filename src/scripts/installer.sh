@@ -415,8 +415,12 @@ install_arturo() {
     mkdir -p "$BIN_DIR" || error "Could not create installation directory"
     
     if [ -f "$TMP_DIR/arturo" ]; then
-        cp "$TMP_DIR/arturo" "$BIN_DIR/" || error "Failed to copy arturo binary"
-        chmod +x "$BIN_DIR/arturo" || error "Failed to make arturo executable"
+        # a new file, moved into place - never written over the old one:
+        # macOS (on Apple Silicon) won't run a signed binary that has been
+        # changed in place, and a running one stays as it was
+        cp "$TMP_DIR/arturo" "$BIN_DIR/arturo.new" || error "Failed to copy arturo binary"
+        chmod +x "$BIN_DIR/arturo.new" || error "Failed to make arturo executable"
+        mv -f "$BIN_DIR/arturo.new" "$BIN_DIR/arturo" || error "Failed to install arturo binary"
     fi
     
     if [ -f "$TMP_DIR/arturo.exe" ]; then
