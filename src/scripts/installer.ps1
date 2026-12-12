@@ -62,7 +62,9 @@ function Write-ColorLine {
 function Write-Error-Custom {
     param([string]$Message)
     Write-ColorLine " X $Message" "Red"
-    exit 1
+    # (not `exit`: run through `iex`, that would close the whole session -
+    # `Main` takes care of it)
+    throw [System.OperationCanceledException]::new($Message)
 }
 
 function Write-Info {
@@ -340,6 +342,7 @@ function Cleanup {
 ################################################
 
 function Main {
+    $failed = $false
     try {
         Show-Header
         
@@ -360,9 +363,16 @@ function Main {
         
         Write-Section "Done!"
         Show-Footer
+    } catch [System.OperationCanceledException] {
+        # (we've already said what went wrong)
+        $failed = $true
     } finally {
         Cleanup
     }
+
+    # an exit code, only if we're running from a file:
+    # otherwise, it would be the user's session that's gone
+    if ($failed -and $PSCommandPath) { exit 1 }
 }
 
 # Run main function
