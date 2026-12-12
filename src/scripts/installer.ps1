@@ -344,6 +344,9 @@ function Main {
     # user's own scope - and it would stay like this for them, too)
     $ErrorActionPreference = "Stop"
 
+    # (with a progress bar, Windows PowerShell's downloads are really slow)
+    $ProgressPreference = "SilentlyContinue"
+
     $failed = $false
     try {
         Show-Header
