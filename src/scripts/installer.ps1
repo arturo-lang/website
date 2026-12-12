@@ -6,8 +6,6 @@
 # @file: installer.ps1
 ######################################################
 
-$ErrorActionPreference = "Stop"
-
 ################################################
 # CONSTANTS
 ################################################
@@ -16,8 +14,6 @@ $BASE_URL = "https://arturo-lang.io"
 $INSTALL_DIR = "$env:USERPROFILE\.arturo"
 $BIN_DIR = "$INSTALL_DIR\bin"
 $TMP_DIR = ""
-
-$VERSION_TYPE = "%<[channel]>%"
 
 # where the files are: "" (stable), "latest/" or "test/"
 # (and "", if the script hasn't been preprocessed)
@@ -62,7 +58,9 @@ function Write-ColorLine {
 function Write-Error-Custom {
     param([string]$Message)
     Write-ColorLine " X $Message" "Red"
-    exit 1
+    # (not `exit`: run through `iex`, that would close the whole session -
+    # `Main` takes care of it)
+    throw [System.OperationCanceledException]::new($Message)
 }
 
 function Write-Info {
@@ -301,7 +299,7 @@ function Install-Arturo {
                     $foundBinary = $true
                 }
             } catch {
-                Write-Error-Custom "Failed to copy $($file.Source)"
+                Write-Error-Custom "Failed to copy $($file.Source) (is Arturo still running?)"
             }
         } elseif ($file.Required) {
             Write-Error-Custom "$($file.Source) not found in archive"
@@ -315,7 +313,7 @@ function Install-Arturo {
             try {
                 Copy-Item -Path $dll.FullName -Destination $BIN_DIR -Force
             } catch {
-                Write-Error-Custom "Failed to copy DLL files"
+                Write-Error-Custom "Failed to copy DLL files (is Arturo still running?)"
             }
         }
     }
@@ -340,6 +338,14 @@ function Cleanup {
 ################################################
 
 function Main {
+    # (here & not on top: run through `iex`, the script shares the
+    # user's own scope - and it would stay like this for them, too)
+    $ErrorActionPreference = "Stop"
+
+    # (with a progress bar, Windows PowerShell's downloads are really slow)
+    $ProgressPreference = "SilentlyContinue"
+
+    $failed = $false
     try {
         Show-Header
         
@@ -360,9 +366,16 @@ function Main {
         
         Write-Section "Done!"
         Show-Footer
+    } catch [System.OperationCanceledException] {
+        # (we've already said what went wrong)
+        $failed = $true
     } finally {
         Cleanup
     }
+
+    # an exit code, only if we're running from a file:
+    # otherwise, it would be the user's session that's gone
+    if ($failed -and $PSCommandPath) { exit 1 }
 }
 
 # Run main function

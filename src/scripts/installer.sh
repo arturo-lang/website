@@ -1,4 +1,4 @@
-#!/usr/bin/env nim
+#!/bin/sh
 ######################################################
 # Arturo
 # Programming Language + Bytecode VM compiler
@@ -17,8 +17,6 @@ BASE_URL="https://arturo-lang.io"
 INSTALL_DIR="$HOME/.arturo"
 BIN_DIR="$INSTALL_DIR/bin"
 TMP_DIR=""
-
-VERSION_TYPE="%<[channel]>%"
 
 # where the files are: "" (stable), "latest/" or "test/"
 # (and "", if the script hasn't been preprocessed)
@@ -66,7 +64,7 @@ fetch() {
     
     if [ "$DOWNLOAD_TOOL" = "curl" ]; then
         if [ "$output" = "-" ]; then
-            curl -sf "$url"
+            curl -sfL "$url"
         else
             curl -fsSL "$url" -o "$output"
         fi
@@ -91,7 +89,6 @@ trap cleanup EXIT INT TERM
 show_spinner() {
     local pid=$1
     local message=$2
-    local spin='|/-\'
     local i=0
     
     # Only show spinner if we have a proper terminal
@@ -301,9 +298,6 @@ check_deps() {
             apk info -e gcompat >/dev/null 2>&1 || MISSING_PACKAGES="gcompat"
             INSTALL_CMD="sudo apk add"
             ;;
-        linux:xbps-install)
-            INSTALL_CMD="sudo xbps-install -y"
-            ;;
         freebsd:pkg)
             for p in webkit2-gtk_41 $([ "$OLD_NAMING" = true ] && echo mpfr); do
                 pkg info "$p" >/dev/null 2>&1 || MISSING_PACKAGES="$MISSING_PACKAGES $p"
@@ -415,16 +409,20 @@ install_arturo() {
     mkdir -p "$BIN_DIR" || error "Could not create installation directory"
     
     if [ -f "$TMP_DIR/arturo" ]; then
-        cp "$TMP_DIR/arturo" "$BIN_DIR/" || error "Failed to copy arturo binary"
-        chmod +x "$BIN_DIR/arturo" || error "Failed to make arturo executable"
+        # a new file, moved into place - never written over the old one:
+        # macOS (on Apple Silicon) won't run a signed binary that has been
+        # changed in place, and a running one stays as it was
+        cp "$TMP_DIR/arturo" "$BIN_DIR/arturo.new" || error "Failed to copy arturo binary"
+        chmod +x "$BIN_DIR/arturo.new" || error "Failed to make arturo executable"
+        mv -f "$BIN_DIR/arturo.new" "$BIN_DIR/arturo" || error "Failed to install arturo binary"
     fi
     
     if [ -f "$TMP_DIR/arturo.exe" ]; then
-        cp "$TMP_DIR/arturo.exe" "$BIN_DIR/" || error "Failed to copy arturo.exe"
+        cp "$TMP_DIR/arturo.exe" "$BIN_DIR/" || error "Failed to copy arturo.exe (is Arturo still running?)"
     fi
     
     if ls "$TMP_DIR"/*.dll 1> /dev/null 2>&1; then
-        cp "$TMP_DIR"/*.dll "$BIN_DIR/" || error "Failed to copy DLL files"
+        cp "$TMP_DIR"/*.dll "$BIN_DIR/" || error "Failed to copy DLL files (is Arturo still running?)"
     fi
     
     if [ ! -f "$BIN_DIR/arturo" ] && [ ! -f "$BIN_DIR/arturo.exe" ]; then
