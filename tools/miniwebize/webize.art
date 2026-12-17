@@ -142,19 +142,9 @@ linkTo: function [location][
     ]
 ]
 
-; (after 0.11.0, the default template tags are different - and there
-; is no need for `=`)
-newRender?: "1" = render.template "<| 1 |>"
-
-renderTemplate: function [pa][
-    switch newRender?
-        -> render.template: ["<||" "||>"] replace read pa "<||=" "<||"
-        -> render.template read pa
-]
-
 importPartial: function [pa][
     project: path\current
-    renderTemplate join.path @[~ Paths\theme pa]
+    render.template read join.path @[~ Paths\theme pa]
 ]
 
 getCanonical: function [root][
@@ -313,7 +303,7 @@ githubMarkdown: function [src][
                 ;     "template:" templatePath "\n"
                 ; ]
                 W: #.data page
-                rendered: new renderTemplate templatePath
+                rendered: new render.template read templatePath
                 if key? ThemeSettings 'postprocess [
                     loop ThemeSettings\postprocess [k,v] [
                         replace 'rendered to :regex k v
