@@ -17,14 +17,14 @@
                     <th class="is-hidden-touch has-text-centered">Size</th>
                     <th></th>
                 </tr>
-                <|| itemOrder: 1 ||>
-                <||= loop W\binaries [platform, platformData][ ||>
-                    <|| 
+                <| itemOrder: 1 |>
+                <| loop W\binaries [platform, platformData][ |>
+                    <| 
                         platformIcon: platformData\icon
                         arches: platformData\arch
-                    ||>
-                    <||= loop arches [arch, versions][ ||>
-                        <|| 
+                    |>
+                    <| loop arches [arch, versions][ |>
+                        <| 
                             ; Determine display name for architecture
                             archDisplay: arch
                             
@@ -33,46 +33,46 @@
                             
                             ; Check if we have a build with UI
                             hasUI?: key? versions 'ui
-                        ||>
+                        |>
                         
                         <tr>
-                            <td order="<||= itemOrder ||>" class="first-td">
-                                <|| itemOrder: itemOrder + 1 ||>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 32 32"><path fill="currentColor" d="<||= platformIcon ||>"></path></svg>
+                            <td order="<| itemOrder |>" class="first-td">
+                                <| itemOrder: itemOrder + 1 |>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 32 32"><path fill="currentColor" d="<| platformIcon |>"></path></svg>
                             </td>
-                            <td><b><||= capitalize platform ||></b></td>
-                            <td class="has-text-centered"><||= arch ||></td>
+                            <td><b><| capitalize platform |></b></td>
+                            <td class="has-text-centered"><| arch |></td>
                             <td class="is-hidden-touch has-text-centered">
-                                <span id="<||= platform ||>-<||= arch ||>-standard-size" class="standard-version">
-                                    <||= (hasStandard?)? -> versions\standard\size -> "&mdash;" ||>
+                                <span id="<| platform |>-<| arch |>-standard-size" class="standard-version">
+                                    <| (hasStandard?)? -> versions\standard\size -> "&mdash;" |>
                                 </span>
-                                <span id="<||= platform ||>-<||= arch ||>-ui-size" class="ui-version is-hidden">
-                                    <||= (hasUI?)? -> versions\ui\size -> "&mdash;" ||>
+                                <span id="<| platform |>-<| arch |>-ui-size" class="ui-version is-hidden">
+                                    <| (hasUI?)? -> versions\ui\size -> "&mdash;" |>
                                 </span>
                             </td>
                             <td>
-                                <span id="<||= platform ||>-<||= arch ||>-standard-download" class="standard-version">
-                                    <|| switch hasStandard? [ ||>
-                                        <a href="<||= versions\standard\path ||>" title="<||= versions\standard\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
-                                    <|| ][ ||>
-                                        <|| switch hasUI? [ ||>
+                                <span id="<| platform |>-<| arch |>-standard-download" class="standard-version">
+                                    <| switch hasStandard? [ |>
+                                        <a href="<| versions\standard\path |>" title="<| versions\standard\checksum |>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><| phosphor 'regular "caret-circle-right" |></svg>&nbsp;&nbsp;Download</a>
+                                    <| ][ |>
+                                        <| switch hasUI? [ |>
                                             <i><small>*With UI only</small></i>
-                                        <|| ][ ||>
+                                        <| ][ |>
                                             <i><small>*Not available</small></i>
-                                        <|| ] ||>
-                                    <|| ] ||>
+                                        <| ] |>
+                                    <| ] |>
                                 </span>
-                                <span id="<||= platform ||>-<||= arch ||>-ui-download" class="ui-version is-hidden">
-                                    <|| switch hasUI? [ ||>
-                                        <a href="<||= versions\ui\path ||>" title="<||= versions\ui\checksum ||>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><||= phosphor 'regular "caret-circle-right" ||></svg>&nbsp;&nbsp;Download</a>
-                                    <|| ][ ||>
+                                <span id="<| platform |>-<| arch |>-ui-download" class="ui-version is-hidden">
+                                    <| switch hasUI? [ |>
+                                        <a href="<| versions\ui\path |>" title="<| versions\ui\checksum |>"><svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 256 256"><| phosphor 'regular "caret-circle-right" |></svg>&nbsp;&nbsp;Download</a>
+                                    <| ][ |>
                                         <i><small>*Not available</small></i>
-                                    <|| ] ||>
+                                    <| ] |>
                                 </span>
                             </td>
                         </tr>
-                    <|| ] ||>
-                <|| ] ||>
+                    <| ] |>
+                <| ] |>
             </tbody>
         </table>
     </div>

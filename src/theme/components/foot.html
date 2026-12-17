@@ -1,4 +1,4 @@
-<||= unless contains? pagePath "playground" [||>
+<| unless contains? pagePath "playground" [|>
     <footer class="footer">
         <div class="content has-text-centered">
             <p class="block">
@@ -15,26 +15,26 @@
             </p>
         </div>
     </footer>
-<|| ] ||>
+<| ] |>
 <script src="https://cdn.jsdelivr.net/gh/cferdinandi/smooth-scroll@15.0.0/dist/smooth-scroll.polyfills.min.js"></script>
-<||= if contains? pagePath "playground" [||>
+<| if contains? pagePath "playground" [|>
     <script src="https://cdn.jsdelivr.net/npm/@vizuaalog/bulmajs@0.12.1/dist/alert.min.js"></script>
-    <script src="<||= linkTo {resources/scripts/ace.js} ||>" type="text/javascript" charset="utf-8"></script>
-    <script src="<||= linkTo {resources/scripts/playground.js} ||>"></script>
-<||]||>
-<script src="<||= linkTo {resources/scripts/main.js} ||>"></script>
+    <script src="<| linkTo {resources/scripts/ace.js} |>" type="text/javascript" charset="utf-8"></script>
+    <script src="<| linkTo {resources/scripts/playground.js} |>"></script>
+<|]|>
+<script src="<| linkTo {resources/scripts/main.js} |>"></script>
 
-<||= if or? contains? pagePath "documentation" contains? pagePath "playground" [ ||>
-    <script src="<||= linkTo {resources/scripts/fuse.js} ||>"></script>
-    <script src="<||= linkTo {resources/scripts/docsearch.js} ||>"></script>
+<| if or? contains? pagePath "documentation" contains? pagePath "playground" [ |>
+    <script src="<| linkTo {resources/scripts/fuse.js} |>"></script>
+    <script src="<| linkTo {resources/scripts/docsearch.js} |>"></script>
     <script>
-        initDocSearch(<||= switch contains? pagePath "playground" ["true"]["false"] ||>);
+        initDocSearch(<| switch contains? pagePath "playground" ["true"]["false"] |>);
     </script>
-<|| ] ||>
-<||= unless contains? pagePath "playground" [ ||>
+<| ] |>
+<| unless contains? pagePath "playground" [ |>
     <button id="scrollToTop" class="scroll-to-top" aria-label="Scroll to top">
     ↑
     </button>
-<|| ] ||>
+<| ] |>
 </body>
 </html>

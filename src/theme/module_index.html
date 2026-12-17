@@ -1,35 +1,35 @@
-<||= importPartial "components/head.html" ||>
+<| importPartial "components/head.html" |>
     <body data-prismjs-copy-timeout="500">
         
-    <||= importPartial "components/navbar.html" ||>
+    <| importPartial "components/navbar.html" |>
         
         <main>
             <div class="columns doccols">
                 <!-- SIDEBAR -->
-                <||= importPartial "components/sidebar.html" ||>
+                <| importPartial "components/sidebar.html" |>
 
                 <!-- MAIN -->
                 <div class="column is-9 p-6 mb-6">
 
                     <!-- Breadcrumbs -->
-                    <||= importPartial "components/breadcrumbs.html" ||>
+                    <| importPartial "components/breadcrumbs.html" |>
                     
                     <!-- Title -->
                     <div class="level mt-6 is-mobile">
                         <div class="level-left">
-                            <h2 class="level-item title is-size-3-touch is-size-2"><||= capitalize last chop pagePath ||></h2>
+                            <h2 class="level-item title is-size-3-touch is-size-2"><| capitalize last chop pagePath |></h2>
                         </div>
                     </div>
                     
                     <!-- Description -->
-                    <h3 class="subtitle default is-size-5-touch is-size-4 is-spaced"><||= 
+                    <h3 class="subtitle default is-size-5-touch is-size-4 is-spaced"><| 
                         dsc: W\description
                         set dsc 0 to :char lower to :string dsc\0
                         dsc 
-                    ||></h3>
+                    |></h3>
                     
                     <hr>
-                    <|| 
+                    <| 
                         functionCount: 0
                         predicateCount: 0
                         constantCount: 0
@@ -46,108 +46,108 @@
                                 constantCount: constantCount + 1
                             ]
                         ]
-                    ||>
+                    |>
 
-                    <||= if functionCount > 0 [ ||>
+                    <| if functionCount > 0 [ |>
                         <h4 class="title is-size-6-touch is-size-5 is-spaced">Functions</h4>
                         
                         <div class="content">
-                            <|| 
+                            <| 
                                 funcList: select map sort keys get pageTree\documentation\library last chop pagePath 'fff [
                                     @[last chop pagePath, replace replace fff "_" "" "-" "?"]
                                 ] 'fff [
                                     and? :function = type var fff\1 '?' <> last fff\1
                                 ]
                                 plusOne: (odd? size funcList)? -> 1 -> 0
-                            ||>
+                            |>
                             <div class="columns is-mobile">
                                 <div class="column is-6">
                                     <ul class="list">
-                                    <||= loop first.n: plusOne + (size funcList)/2 funcList 'fff [ ||>
-                                        <li class="list-item"><a href="<||= linkTo ~{documentation/library/|fff\0|/|lower fff\1|} ||>"><||= fff\1 ||></a></li>
-                                    <||]||>
+                                    <| loop first.n: plusOne + (size funcList)/2 funcList 'fff [ |>
+                                        <li class="list-item"><a href="<| linkTo ~{documentation/library/|fff\0|/|lower fff\1|} |>"><| fff\1 |></a></li>
+                                    <|]|>
                                     </ul>
                                 </div>
-                                <||= if 1 < size funcList [ ||>
+                                <| if 1 < size funcList [ |>
                                     <div class="column is-6">
                                         <ul class="list">
-                                        <||= loop last.n: (size funcList)/2 funcList 'fff [ ||>
-                                            <li class="list-item"><a href="<||= linkTo ~{documentation/library/|fff\0|/|lower fff\1|} ||>"><||= fff\1 ||></a></li>
-                                        <||]||>
+                                        <| loop last.n: (size funcList)/2 funcList 'fff [ |>
+                                            <li class="list-item"><a href="<| linkTo ~{documentation/library/|fff\0|/|lower fff\1|} |>"><| fff\1 |></a></li>
+                                        <|]|>
                                         </ul>
                                     </div>
-                                <|| ] ||>
+                                <| ] |>
                             </div>
                         </div>
-                    <|| ] ||>
+                    <| ] |>
 
-                    <||= if predicateCount > 0 [ ||>
+                    <| if predicateCount > 0 [ |>
                         <h4 class="title is-size-6-touch is-size-5 is-spaced">Predicates</h4>
                         
-                        <||
+                        <|
                             predicateList: select map sort keys get pageTree\documentation\library last chop pagePath 'fff [ replace replace fff "_" "" "-" "?" ] 'fun [ and? :function = type var fun '?' = last fun ]
                             plusOne: (odd? size predicateList)? -> 1 -> 0
-                        ||>
+                        |>
                         <div class="content">
                             <div class="columns is-mobile">
                                 <div class="column is-6">
                                     <ul class="list">
-                                    <||= loop first.n: plusOne + (size predicateList)/2 predicateList 'fun [ ||>
-                                    <li class="list-item"><a href="<||= linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} ||>"><||= fun ||></a></li>
-                                    <||]||>
+                                    <| loop first.n: plusOne + (size predicateList)/2 predicateList 'fun [ |>
+                                    <li class="list-item"><a href="<| linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} |>"><| fun |></a></li>
+                                    <|]|>
                                     </ul>
                                 </div>
-                                <||= if 1 < size predicateList [ ||>
+                                <| if 1 < size predicateList [ |>
                                     <div class="column is-6">
                                         <ul class="list">
-                                        <||= loop last.n: (size predicateList)/2 predicateList 'fun [ ||>
-                                        <li class="list-item"><a href="<||= linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} ||>"><||= fun ||></a></li>
-                                        <||]||>
+                                        <| loop last.n: (size predicateList)/2 predicateList 'fun [ |>
+                                        <li class="list-item"><a href="<| linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} |>"><| fun |></a></li>
+                                        <|]|>
                                         </ul>
                                     </div>
-                                <|| ] ||>
+                                <| ] |>
                             </div>
                         </div>
-                    <|| ] ||>
+                    <| ] |>
 
-                    <||= if constantCount > 0 [ ||>
+                    <| if constantCount > 0 [ |>
                         <h4 class="title is-size-6-touch is-size-5 is-spaced">Constants</h4>
 
-                        <||
+                        <|
                             constantList: select map sort keys get pageTree\documentation\library last chop pagePath 'fff [ replace replace fff "_" "" "-" "?" ] 'fun [ :function <> type var fun ]
                             plusOne: (odd? size constantList)? -> 1 -> 0
-                        ||>
+                        |>
                         <div class="content">
                             <div class="columns is-mobile">
                                 <div class="column is-6">
                                     <ul class="list">
-                                    <||= loop first.n: plusOne + (size constantList)/2 constantList 'fun [ ||>
-                                    <li class="list-item"><a href="<||= linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} ||>"><||= fun ||></a></li>
-                                    <||]||>
+                                    <| loop first.n: plusOne + (size constantList)/2 constantList 'fun [ |>
+                                    <li class="list-item"><a href="<| linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} |>"><| fun |></a></li>
+                                    <|]|>
                                     </ul>
                                 </div>
-                                <||= if 1 < size constantList [ ||>
+                                <| if 1 < size constantList [ |>
                                     <div class="column is-6">
                                         <ul class="list">
-                                        <||= loop last.n: (size constantList)/2 constantList 'fun [ ||>
-                                        <li class="list-item"><a href="<||= linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} ||>"><||= fun ||></a></li>
-                                        <||]||>
+                                        <| loop last.n: (size constantList)/2 constantList 'fun [ |>
+                                        <li class="list-item"><a href="<| linkTo ~{documentation/library/|last chop pagePath|/|lower fun|} |>"><| fun |></a></li>
+                                        <|]|>
                                         </ul>
                                     </div>
-                                <|| ] ||>
+                                <| ] |>
                             </div>
                         </div>
                         
-                    <|| ] ||>
+                    <| ] |>
 
                     <hr>
 
                     <div class="content">
-                        <||= githubMarkdown W\overview ||>
+                        <| githubMarkdown W\overview |>
                     </div>
 
                 </div>
             </div>
         </main>
 
-<||= importPartial "components/foot.html" ||>
+<| importPartial "components/foot.html" |>
