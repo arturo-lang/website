@@ -48,7 +48,7 @@ InfoPadding: 13
     print join @ to :block {
         color #green"        _  _" color #white.bold" __        __   _     _         "  "\n"
         color #green"      _| || |_" color #white.bold" \      / /__| |__ (_)_______ "  "\n"
-        color #green"     |_  -|  _|" color #white.bold" \ /\ / / _ \ '_ \| |_  / _ \"  "\n"
+        color #green"     |_  -|  _| " color #white.bold{\ /\ / / _ \ '_ \| |_  / _ \}  "\n"
         color #green"     |_  |-  _|" color #white.bold"\ V  V /  __/ |_/ | |/ /  __/"  "\n"
         color #green"       |_||_|" color #white.bold"   \_/\_/ \___|_.__/|_/___\___|"
     }
@@ -142,9 +142,19 @@ linkTo: function [location][
     ]
 ]
 
+; (after 0.11.0, the default template tags are different - and there
+; is no need for `=`)
+newRender?: "1" = render.template "<| 1 |>"
+
+renderTemplate: function [pa][
+    switch newRender?
+        -> render.template: ["<||" "||>"] replace read pa "<||=" "<||"
+        -> render.template read pa
+]
+
 importPartial: function [pa][
     project: path\current
-    read join.path @[~ Paths\theme pa]
+    renderTemplate join.path @[~ Paths\theme pa]
 ]
 
 getCanonical: function [root][
@@ -303,7 +313,7 @@ githubMarkdown: function [src][
                 ;     "template:" templatePath "\n"
                 ; ]
                 W: #.data page
-                rendered: new render.template read templatePath
+                rendered: new renderTemplate templatePath
                 if key? ThemeSettings 'postprocess [
                     loop ThemeSettings\postprocess [k,v] [
                         replace 'rendered to :regex k v
