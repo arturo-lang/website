@@ -229,11 +229,11 @@ print ~"Next year I'll be |age + 1|"    ; Next year I'll be 39
 ```arturo
 age: 30
 template: {
-    <||= (age > 21)? [ ||>
+    <| (age > 21)? [ |>
         You can enter the club
-    <||][||>
+    <| ][ |>
         Sorry, too young
-    <||]||>
+    <| ] |>
 }
 
 print render.template template    
@@ -246,11 +246,11 @@ print render.template template
 items: ["apple" "banana" "orange"]
 template: {
     <ul>
-        <|| loop items 'item [||>
+        <| loop items 'item [ |>
             <li>
-                <||= item ||>
+                <| item |>
             </li>
-        <||]||>
+        <| ] |>
     </ul>
 }
 
@@ -278,18 +278,17 @@ users: @[
 
 template: {
     Users:
-    <|| loop users 'user [||>
-        * <||= user\name ||> 
-          <||= user\role = "admin" [||>
+    <| loop users 'user [ |>
+        * <| user\name |> 
+          <| if user\role = "admin" [ |>
             (Administrator)
-          <||]||>
-    <||]||>
+          <| ] |>
+    <| ] |>
 }
 
 print render.template template
 ; Users:
 ;     * John 
-;       true
+;         (Administrator)
 ;     * Alice 
-;       false
 ```
