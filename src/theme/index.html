@@ -1,7 +1,7 @@
-<||= importPartial "components/head.html" ||>
+<| importPartial "components/head.html" |>
     <body data-prismjs-copy-timeout="500">
         
-    <||= importPartial "components/navbar.html" ||>
+    <| importPartial "components/navbar.html" |>
         
         <section class="hero is-info is-halfheight">
             <div class="hero-body is-block-touch">
@@ -21,9 +21,9 @@
                     </div>
                     <div class="column is-5 is-offset-1 is-hidden-touch">
                         <picture>
-                            <source srcset="<||= linkTo {resources/images/screenshot.webp} ||>" type="image/webp">
-                            <source srcset="<||= linkTo {resources/images/screenshot.png} ||>" type="image/png">
-                            <img class="screenshot" src="<||= linkTo {resources/images/screenshot.png} ||>" alt="arturo code screenshot">
+                            <source srcset="<| linkTo {resources/images/screenshot.webp} |>" type="image/webp">
+                            <source srcset="<| linkTo {resources/images/screenshot.png} |>" type="image/png">
+                            <img class="screenshot" src="<| linkTo {resources/images/screenshot.png} |>" alt="arturo code screenshot">
                         </picture>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
                         <div class="control">
                             <a rel="noopener" href="https://github.com/arturo-lang/arturo" target="_blank">
                                 <div class="tags has-addons">
-                                    <span class="tag is-medium is-dark"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor"><||= phosphor 'duotone 'star ||></svg></span>
+                                    <span class="tag is-medium is-dark"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor"><| phosphor 'duotone 'star |></svg></span>
                                     <span class="tag is-medium is-stars"><b id="stargazers"><!-- AUTO-GENERATED / -->815<!-- / AUTO-GENERATED --></b></span>
                                 </div>
                             </a>
@@ -54,7 +54,7 @@
                 </div>
                 <div class="column is-6 is-hidden-touch is-block-desktop">
                     <p class="has-text-right is-size-6">
-                        <|| if empty? Data\setup\snapshot [ ||><b>Official Release:</b><br><|| ] ||><span class="release-version"><||= Data\setup\version ||></span><|| unless empty? Data\setup\snapshot [ ||><br><span id="release-date"><||= Data\setup\snapshot ||></span><|| ] ||>
+                        <| if empty? Data\setup\snapshot [ |><b>Official Release:</b><br><| ] |><span class="release-version"><| Data\setup\version |></span><| unless empty? Data\setup\snapshot [ |><br><span id="release-date"><| Data\setup\snapshot |></span><| ] |>
                     </p>
                 </div>
             </div>
@@ -65,7 +65,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'feather ||>
+                                <| phosphor 'duotone 'feather |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -80,7 +80,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'lightning ||>
+                                <| phosphor 'duotone 'lightning |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -95,7 +95,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'package ||>
+                                <| phosphor 'duotone 'package |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -112,7 +112,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'toolbox ||>
+                                <| phosphor 'duotone 'toolbox |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -127,7 +127,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'shapes ||>
+                                <| phosphor 'duotone 'shapes |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -142,7 +142,7 @@
                     <div class="card is-shady">
                         <div class="card-image has-text-centered" style="font-size:3.5em; padding-top: 0.5em">
                             <svg xmlns="http://www.w3.org/2000/svg" style="margin-bottom:-2.5rem" width="80" height="80" fill="#000000" viewBox="0 0 256 256">
-                                <||= phosphor 'duotone 'heart ||>
+                                <| phosphor 'duotone 'heart |>
                             </svg>
                         </div>
                         <div class="card-content" style="padding-top:0">
@@ -162,17 +162,17 @@
         </div>
         <div class="columns" style="margin-top:2em">
             <div class="column is-6 is-offset-3">
-                <pre style="text-align:center; padding-top: 2em; padding-bottom: 2em;" class="installer"><div class="copy">copy</div><code class="language-bash is-size-7-touch is-size-5-desktop">curl -sSL https://get.arturo-lang.io<|| if Data\setup\branch = "latest" [||>/latest<|| ] ||> | sh</code></pre>
+                <pre style="text-align:center; padding-top: 2em; padding-bottom: 2em;" class="installer"><div class="copy">copy</div><code class="language-bash is-size-7-touch is-size-5-desktop">curl -sSL https://get.arturo-lang.io<| if Data\setup\branch = "latest" [|>/latest<| ] |> | sh</code></pre>
                 <div class="has-text-centered" style="margin-top:2em; margin-bottom: 4em; padding-left:1em; padding-right:1em;">
                     <p class="is-size-7">Copy-paste the code above in your terminal and Arturo will be automatically installed.<br class="is-hidden-touch"><span class="is-hidden-desktop">&nbsp;</span>Supports Linux, macOS, FreeBSD, and Windows (WSL/Git Bash/MSYS2).</p>
                 </div>
             </div>
         </div>
 
-        <||= importPartial "components/downloads.html" ||>
+        <| importPartial "components/downloads.html" |>
         
         <div class="has-text-centered" style="margin-top:2em; margin-bottom: 4em; padding-left:1em; padding-right:1em;">
-            <p class="is-size-7">*Builds with <i>UI</i> are the very same Arturo, plus <code>webview</code>, dialogs & the clipboard.&nbsp;<br class="is-hidden-touch">Want to know what's different? Check out our <a href="<||= linkTo{documentation/getting-started/} ||>#build-variants" target="_blank" rel="noopener">build variants</a> to see which one fits your needs.</p>
+            <p class="is-size-7">*Builds with <i>UI</i> are the very same Arturo, plus <code>webview</code>, dialogs & the clipboard.&nbsp;<br class="is-hidden-touch">Want to know what's different? Check out our <a href="<| linkTo{documentation/getting-started/} |>#build-variants" target="_blank" rel="noopener">build variants</a> to see which one fits your needs.</p>
         </div>
 
         <hr class="section-separator">
@@ -277,4 +277,4 @@
             <p class="motto">&#8226;&nbsp;&nbsp;CODE IS ART&nbsp;&nbsp;&#8226;</p>
         </div>
 
-<||= importPartial "components/foot.html" ||>
+<| importPartial "components/foot.html" |>

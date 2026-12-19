@@ -283,11 +283,11 @@ print ["x =" x]             ; x = 2
 
 ; templates
 print render.template {
-    <||= switch x=2 [ ||>
+    <| switch x=2 [ |>
         Yes, x = 2
-    <||][||>
+    <| ][ |>
         No, x is not 2
-    <||]||> 
+    <| ] |> 
 } ; Yes, x = 2
 
 ; matching

@@ -112,7 +112,7 @@ serve [
             <html>
                 <body>
                     <h1>Welcome!</h1>
-                    <p>The time is: <||= now ||></p>
+                    <p>The time is: <| now |></p>
                 </body>
             </html>
         }
@@ -122,7 +122,7 @@ serve [
     ; become the action's parameters
     GET {//post/(?<id>[0-9]+)/} $[id][
         render.template {
-            This is post with id: <||= id ||>
+            This is post with id: <| id |>
         }
     ]
 
